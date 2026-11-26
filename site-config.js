@@ -182,13 +182,17 @@ var SITE_CONFIG = {
       "quoteAuthor": "Dorothea Lange",
       "gear": [
         {
-          "label": "Boîtier",
+          "label": "Boîtiers",
           "title": "Nikon D7500",
           "paragraphs": [
             "Sorti en 2017, le D7500 reprend le capteur 20,9 mégapixels du D500, le haut de gamme APS-C de Nikon, dans un boîtier plus léger et plus abordable. Pas de filtre passe-bas, autofocus à 51 points, bonne réactivité en rafale. Le corps est plus large que la moyenne des boîtiers DX, ce qui se traduit en pratique par une meilleure prise en main ; sur les longues journées, je préfère ce compromis à un boîtier plus léger mais moins agréable à tenir.",
             "Comme la plupart des reflex, l'autonomie est excellente, plus de 900 déclenchements par charge, largement au-dessus de ce qu'offrent la plupart des hybrides. Et j'ai une préférence pour le viseur optique, que je trouve plus agréable à l'usage qu'un viseur électronique.",
             "Je shoote systématiquement en RAW : ça m'évite d'arbitrer tous les réglages sur le moment, pour me concentrer sur le cadrage et le sujet. Les ajustements viennent après, en post-traitement."
           ]
+        },
+        {
+          "label": "Boîtiers",
+          "title": "Nikon F4"
         },
         {
           "label": "Objectifs",
@@ -205,6 +209,10 @@ var SITE_CONFIG = {
             "Sorti en 2011 en remplacement de l'ancien 50mm f1.8D, ce 50mm ajoute une motorisation intégrée (AF-S) et reste étonnamment compact et léger,  environ 35 % plus léger que son grand frère, le 50mm f1.4G. Les tests optiques entre les deux sont partagés : le 1.4G garde un léger avantage en piqué et en flou d'arrière-plan, mais l'écart est assez faible pour que beaucoup considèrent le 1.8G comme le meilleur rapport qualité-prix des deux.",
             "Conçu pour le plein format, il n'utilise sur mon boîtier APS-C que la partie centrale de son image, généralement la plus nette de tout objectif. Sur un capteur DX, ça donne l'équivalent d'un 75mm : bien pour le portrait, un peu long pour le paysage ou la photo documentaire en intérieur, ce qui explique qu'il reste le moins utilisé des trois."
           ]
+        },
+        {
+          "label": "Objectifs",
+          "title": "AF Nikkor 28-70mm f/3.5-4.5D"
         }
       ],
       "story": [
