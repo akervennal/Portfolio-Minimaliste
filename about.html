@@ -9,6 +9,18 @@
       content="À propos d'Armel Kervennal, photographe basé à Nantes."
     />
     <link rel="icon" type="image/png" href="Favicon/favicon.png" />
+    <link rel="canonical" href="https://armel-kervennal.com/about.html" />
+    <!-- link preview on messaging apps and social networks -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Armel Kervennal" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:url" content="https://armel-kervennal.com/about.html" />
+    <meta property="og:title" content="Armel Kervennal — à propos" />
+    <meta property="og:description" content="À propos d'Armel Kervennal, photographe basé à Nantes." />
+    <meta property="og:image" content="https://armel-kervennal.com/images/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -335,11 +347,16 @@
         /* Below the top edge, like the header in menu.css: iOS Safari
            paints the status bar solid over anything fixed against it. The
            photo sits within the margins, under the header, on the colour. */
+        /* Above the scenes: a sentence that scrolls up slides under the
+           photo. The stage itself is see-through, and lets the swipes and
+           taps through to the text. */
         .stage {
           grid-column: 1;
           top: 20px;
           height: calc(100svh - 20px);
           padding: 0;
+          z-index: 1;
+          pointer-events: none;
         }
         .stage img {
           inset: var(--photo-top) var(--pad) auto;
