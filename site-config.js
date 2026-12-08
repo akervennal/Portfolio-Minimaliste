@@ -204,7 +204,7 @@ var SITE_CONFIG = {
         },
         {
           "label": "Objectifs",
-          "title": "AF-S Nikkor 50mm f/1.4G",
+          "title": "AF-S Nikkor 50mm f/1.8G",
           "paragraphs": [
             "Sorti en 2011 en remplacement de l'ancien 50mm f1.8D, ce 50mm ajoute une motorisation intégrée (AF-S) et reste étonnamment compact et léger,  environ 35 % plus léger que son grand frère, le 50mm f1.4G. Les tests optiques entre les deux sont partagés : le 1.4G garde un léger avantage en piqué et en flou d'arrière-plan, mais l'écart est assez faible pour que beaucoup considèrent le 1.8G comme le meilleur rapport qualité-prix des deux.",
             "Conçu pour le plein format, il n'utilise sur mon boîtier APS-C que la partie centrale de son image, généralement la plus nette de tout objectif. Sur un capteur DX, ça donne l'équivalent d'un 75mm : bien pour le portrait, un peu long pour le paysage ou la photo documentaire en intérieur, ce qui explique qu'il reste le moins utilisé des trois."
