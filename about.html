@@ -331,13 +331,9 @@
            PHONE — one screen per scene, like every other block of the
            page: the photo within the margins, the sentence just under it,
            both scrolling together. Only the background colour changes,
-           eased like on the rest of the page.
+           eased like on the rest of the page. The scroll is free: no
+           snapping from one block to the next.
            ============================================================ */
-        /* Mandatory: with proximity, a short swipe on iOS stops halfway
-           between two blocks. So every block needs a stop of its own. */
-        html {
-          scroll-snap-type: y mandatory;
-        }
         .story {
           grid-template-columns: 1fr;
           --photo-top: 72px; /* below the header */
@@ -347,7 +343,6 @@
         .kit,
         .quote {
           min-height: 100svh;
-          scroll-snap-align: start;
         }
         /* The photo belongs to its scene here, not to the shared stage. */
         .stage {
@@ -364,8 +359,6 @@
           height: 100lvh;
           min-height: 0;
           padding: 0;
-          scroll-snap-align: start;
-          scroll-snap-stop: always;
         }
         .scene-photo {
           display: block;
