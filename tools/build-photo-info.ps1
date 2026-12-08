@@ -39,6 +39,9 @@ function Get-LensName($r) {
       "50-50-1.8" { return "Nikkor 50mm f/1.8G" }
       "28-70-3.5" { return "Nikkor 28-70mm f/3.5-4.5D" }
       "20-35-2.8" { return "Nikkor 20-35mm f/2.8D" }
+      # exact names, from the few files where Lightroom wrote them in full
+      "18-55-3.5" { return "Nikkor 18-55mm f/3.5-5.6G VR" }
+      "18-135-3.5" { return "Nikkor 18-135mm f/3.5-5.6G ED" }
     }
     $f = if ($range[0] -eq $range[1]) { "$([math]::Round($range[0]))mm" } else { "$([math]::Round($range[0]))-$([math]::Round($range[1]))mm" }
     $wide = [math]::Round($range[2], 1); $long = [math]::Round($range[3], 1)

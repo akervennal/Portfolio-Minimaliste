@@ -212,7 +212,7 @@
       .stats {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: clamp(32px, 6vh, 64px) 16px;
+        gap: 16px;
       }
       .stat b {
         display: block;
@@ -311,7 +311,7 @@
           padding: 12vh var(--pad);
         }
         .stats {
-          gap: 28px 10px;
+          gap: 10px;
         }
         .gear-row {
           grid-template-columns: 1fr;
@@ -532,9 +532,10 @@
       stat(String(photos.size), labels.photos || "photos");
       stat(String(albums.length), labels.albums || "albums");
 
-      // From the shooting data of the photos (photo-info.js). Only shown
-      // once most photos have theirs: on a handful, "100 % at one lens"
-      // would be true of the data and false of the work.
+      // Share of the photos taken with each lens, from their shooting data
+      // (photo-info.js), next to the lens in the list. Only once most photos
+      // have theirs: on a handful, "100 %" would be true of the data and
+      // false of the work.
       const STATS_FROM = 0.8; // share of the photos that need their data
       const shotInfo = (src) => {
         let key = src;
@@ -546,18 +547,6 @@
       const shots = [...photos].map(shotInfo).filter(Boolean);
       const lensShare = {}; // "18-35mm" -> share of the photos
       if (photos.size && shots.length / photos.size >= STATS_FROM) {
-        const mostOf = (values) => {
-          const count = {};
-          values.forEach((v) => v != null && (count[v] = (count[v] || 0) + 1));
-          return Object.entries(count).sort((a, b) => b[1] - a[1])[0];
-        };
-        // the 24x36 equivalent: what the framing looks like
-        const focal = mostOf(shots.map((s) => s.focal35 || s.focal));
-        const aperture = mostOf(shots.map((s) => s.aperture));
-        const lens = mostOf(shots.map((s) => s.lens));
-        if (focal) stat(focal[0] + "mm", "focale préférée, éq.");
-        if (aperture) stat("f/" + aperture[0], "ouverture préférée");
-        if (lens) stat(Math.round((100 * lens[1]) / shots.length) + " %", "au " + lens[0].replace(/\s*f\/.*$/, ""));
         shots.forEach((s) => {
           const key = ((s.lens || "").match(/\d+(?:-\d+)?mm/) || [])[0];
           if (key) lensShare[key] = (lensShare[key] || 0) + 1 / shots.length;

@@ -220,11 +220,11 @@ var SITE_CONFIG = {
         },
         {
           "label": "Objectifs",
-          "title": "Nikkor 18-55mm f/3.5-5.6"
+          "title": "AF-S DX VR Zoom-Nikkor 18-55mm f/3.5-5.6G"
         },
         {
           "label": "Objectifs",
-          "title": "Nikkor 18-135mm f/3.5-5.6"
+          "title": "AF-S DX Zoom-Nikkor 18-135mm f/3.5-5.6G IF-ED"
         }
       ],
       "story": [
