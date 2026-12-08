@@ -205,6 +205,51 @@
         .g-item .shot {
           max-width: 78vw;
         }
+
+        /* The carousel is a strip that scrolls freely under the finger,
+           with no snapping, and stops wherever it's let go. One slot per
+           photo, all the same size, so the first one starts centred and a
+           late photo doesn't push the others; the edges of the neighbours
+           peek in. The inline positions set by layoutGroup are overridden. */
+        .group {
+          --slot: 78vw;
+          --gap: calc((100vw - var(--slot)) / 2 - var(--sliver));
+          display: flex;
+          align-items: center;
+          gap: var(--gap);
+          overflow-x: auto;
+          overflow-y: hidden;
+          overscroll-behavior-x: contain;
+          touch-action: pan-x pan-y;
+          scrollbar-width: none;
+        }
+        .group::-webkit-scrollbar {
+          display: none;
+        }
+        /* Room before the first and after the last, so they can be
+           centred. Not padding: Safari drops the end padding of a strip. */
+        .group::before,
+        .group::after {
+          content: "";
+          flex: 0 0 calc((100vw - var(--slot)) / 2 - var(--gap));
+        }
+        .g-item,
+        .g-item.is-centre {
+          position: static;
+          flex: 0 0 var(--slot);
+          height: 72vh;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transform: none !important;
+          opacity: 1 !important;
+          transition: none;
+          pointer-events: auto;
+        }
+        .g-item .shot {
+          max-width: 100%;
+          max-height: 100%;
+        }
       }
 
       /* ============================================================
@@ -272,6 +317,9 @@
 
       // Per-slot runtime state
       const slots = [];
+      // Phone: the carousels are free-scrolling strips (see .group in the
+      // phone styles) instead of being driven by layoutGroup.
+      const phone = matchMedia("(max-width: 700px)");
 
       // Loading is driven by the scroll engine rather than loading="lazy".
       // The browser's lazy heuristic only looks ~1 viewport ahead, and here
@@ -342,6 +390,16 @@
           wrap.addEventListener("click", (e) => {
             const hit = e.target.closest(".g-item");
             if (!hit) return;
+            // Phone strip: a tap on a neighbour brings it to the centre.
+            if (phone.matches) {
+              const r = hit.getBoundingClientRect();
+              const box = wrap.getBoundingClientRect();
+              wrap.scrollTo({
+                left: wrap.scrollLeft + (r.left + r.width / 2) - (box.left + box.width / 2),
+                behavior: "smooth",
+              });
+              return;
+            }
             const target = parseInt(hit.dataset.i, 10);
             if (target !== state.active) setActive(state, target);
           });
@@ -367,6 +425,7 @@
           wrap.addEventListener(
             "touchend",
             (e) => {
+              if (phone.matches) return; // the strip scrolls by itself
               const dx = e.changedTouches[0].clientX - tx;
               if (Math.abs(dx) < 40) return;
               setActive(state, state.active + (dx < 0 ? 1 : -1));
