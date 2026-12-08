@@ -325,14 +325,12 @@
 
         /* ============================================================
            PHONE — the photo within the margins, the sentence just under it
-           on the colour. The story scrolls freely: each scene first holds
-           still for a while, then hands over to the next one.
+           on the colour. Each scene first holds still for a while, then
+           hands over to the next one, and each swipe stops on a block.
            ============================================================ */
-        /* The blocks after the story stop one by one. Mandatory: with
-           proximity, a short swipe on iOS stops halfway. The script only
-           turns it on once the story is behind: inside it, snapping is what
-           made the scroll feel abrupt. */
-        html.snap {
+        /* Mandatory: with proximity, a short swipe on iOS stops halfway
+           between two blocks. So every block needs a stop of its own. */
+        html {
           scroll-snap-type: y mandatory;
         }
         .story {
@@ -340,7 +338,19 @@
           --photo-top: 52px; /* below the header, from the stage's top */
           --photo-h: 62svh;
           --hold: 60svh; /* how long a scene holds still: HOLD in the script */
-          scroll-snap-align: end;
+        }
+        /* A scene is taller than the screen, and a block taller than the
+           screen lets the scroll rest anywhere inside it. So the stop is a
+           screen-high marker at the top of the scene instead. */
+        .stop {
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 100svh;
+          pointer-events: none;
+          scroll-snap-align: start;
+          scroll-snap-stop: always;
         }
         .contact,
         .kit,
@@ -489,7 +499,7 @@
           text.append(w, " ");
           return w;
         });
-        sec.appendChild(text);
+        sec.append(el("div", "stop"), text);
         scenes.appendChild(sec);
         texts.push({ box: text, words });
         sections.push({ el: sec, color: scene.color });
@@ -785,11 +795,6 @@
 
       function onScroll() {
         scrollQueued = false;
-        // Snapping only once the story is behind, see html.snap.
-        document.documentElement.classList.toggle(
-          "snap",
-          storyEl.getBoundingClientRect().bottom <= window.innerHeight + 1
-        );
         if (phone.matches && cycles.length && runPhoneCycles()) return;
         const middle = window.innerHeight / 2;
         const active = sections.find(({ el: s }) => {
