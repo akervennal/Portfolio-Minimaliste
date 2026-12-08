@@ -178,6 +178,10 @@
       .w {
         opacity: 0.16;
       }
+      /* each scene's own photo: phone only, see below */
+      .scene-photo {
+        display: none;
+      }
 
       /* ============================================================
          QUOTE, EQUIPMENT, CONTACT
@@ -324,9 +328,10 @@
         }
 
         /* ============================================================
-           PHONE — the photo within the margins, the sentence just under it
-           on the colour. Each scene first holds still for a while, then
-           hands over to the next one, and each swipe stops on a block.
+           PHONE — one screen per scene, like every other block of the
+           page: the photo within the margins, the sentence just under it,
+           both scrolling together. Only the background colour changes,
+           eased like on the rest of the page.
            ============================================================ */
         /* Mandatory: with proximity, a short swipe on iOS stops halfway
            between two blocks. So every block needs a stop of its own. */
@@ -335,22 +340,8 @@
         }
         .story {
           grid-template-columns: 1fr;
-          --photo-top: 52px; /* below the header, from the stage's top */
+          --photo-top: 72px; /* below the header */
           --photo-h: 62svh;
-          --hold: 60svh; /* how long a scene holds still: HOLD in the script */
-        }
-        /* A scene is taller than the screen, and a block taller than the
-           screen lets the scroll rest anywhere inside it. So the stop is a
-           screen-high marker at the top of the scene instead. */
-        .stop {
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          height: 100svh;
-          pointer-events: none;
-          scroll-snap-align: start;
-          scroll-snap-stop: always;
         }
         .contact,
         .kit,
@@ -358,51 +349,42 @@
           min-height: 100svh;
           scroll-snap-align: start;
         }
-        /* Below the top edge, like the header in menu.css: iOS Safari
-           paints the status bar solid over anything fixed against it. The
-           photo sits within the margins, under the header, on the colour. */
-        /* Above the scenes: a sentence that scrolls up slides under the
-           photo. The stage itself is see-through, and lets the swipes and
-           taps through to the text. */
+        /* The photo belongs to its scene here, not to the shared stage. */
         .stage {
-          grid-column: 1;
-          top: 20px;
-          height: calc(100svh - 20px);
-          padding: 0;
-          z-index: 1;
-          pointer-events: none;
-        }
-        .stage img {
-          inset: var(--photo-top) var(--pad) auto;
-          width: calc(100% - 2 * var(--pad));
-          height: var(--photo-h);
-          /* whole, uncropped: centred, sitting on the sentence */
-          object-fit: contain;
-          object-position: center bottom;
-          transition: none;
-          will-change: opacity, filter;
+          display: none;
         }
         .scene,
         .scene:first-child {
           position: relative;
           display: block;
-          height: calc(100svh + var(--hold));
+          height: 100svh;
           min-height: 0;
           padding: 0;
+          scroll-snap-align: start;
+          scroll-snap-stop: always;
+        }
+        .scene-photo {
+          display: block;
+          position: absolute;
+          top: var(--photo-top);
+          left: var(--pad);
+          width: calc(100% - 2 * var(--pad));
+          height: var(--photo-h);
+          /* whole, uncropped: centred, sitting on the sentence */
+          object-fit: contain;
+          object-position: center bottom;
         }
         .scene p,
         .scene p.short {
           position: absolute;
           left: var(--pad);
           right: var(--pad);
-          /* just under the photo: the stage starts 20px down */
-          top: calc(20px + var(--photo-top) + var(--photo-h) + 28px);
+          top: calc(var(--photo-top) + var(--photo-h) + 28px);
           max-width: none;
           font-size: 34px;
           line-height: 1.06;
           letter-spacing: -0.03em;
           transition: color 0.25s linear;
-          will-change: transform, opacity;
         }
         .w {
           opacity: 1 !important;
@@ -499,7 +481,13 @@
           text.append(w, " ");
           return w;
         });
-        sec.append(el("div", "stop"), text);
+        if (scene.photo) {
+          const own = el("img", "scene-photo");
+          own.alt = "";
+          own.src = scene.photo;
+          sec.appendChild(own);
+        }
+        sec.appendChild(text);
         scenes.appendChild(sec);
         texts.push({ box: text, words });
         sections.push({ el: sec, color: scene.color });
@@ -507,7 +495,7 @@
         img.alt = "";
         if (scene.photo) img.src = scene.photo;
         stage.appendChild(img);
-        return { text, img, src: sec.dataset.photo, lab: hexToOklab(scene.color || "#ffffff") };
+        return { img, src: sec.dataset.photo };
       });
 
       const storyEl = el("div", "story");
@@ -650,12 +638,6 @@
         }
       }
 
-      // The story follows the finger, with no easing of its own.
-      function snapColour(lab) {
-        curLab = targetLab = lab;
-        applyColour();
-      }
-
       function setColour(hex) {
         const lab = hexToOklab(hex || "#ffffff");
         if (targetLab && lab.every((v, k) => v === targetLab[k])) return;
@@ -669,103 +651,6 @@
       }
 
       // --- scroll -----------------------------------------------------
-      // Phone: each scene's clock runs from 0, its sentence at rest, to 1,
-      // the next one at rest. The photos and the colour follow it exactly.
-      const PHOTO_HOLDS = 0.17; // the photo starts to go as the text leaves
-      const PHOTO_GONE = 0.45;
-      const NEXT_STARTS = 0.48;
-      const NEXT_ARRIVED = 0.8;
-      const MAX_BLUR = 26;
-
-      function smooth(from, to, t) {
-        const x = Math.max(0, Math.min(1, (t - from) / (to - from)));
-        return x * x * (3 - 2 * x);
-      }
-
-      function setPhoto(cycle, shown) {
-        cycle.img.style.opacity = shown;
-        cycle.img.style.filter = shown > 0 && shown < 1 ? "blur(" + (1 - shown) * MAX_BLUR + "px)" : "none";
-      }
-
-      // Each scene is a hold, where the photo and the sentence stay still,
-      // then one screen of hand-over to the next scene. The hold has to
-      // match --hold in the CSS, as a share of the screen.
-      const HOLD = 0.6;
-      // The photos and the colour trail the finger a little instead of
-      // being bolted to it: that lag is what makes the scroll feel smooth.
-      const GLIDE = 0.1; // lerp factor per 60fps frame
-      let inStory = true;
-      let aimPos = 0; // where the scroll is, in scenes: 1.5 = halfway to the 3rd
-      let shownPos = null; // where the photos and the colour are
-      let gliding = false;
-      let lastGlide = 0;
-
-      // The last photo stays until the story scrolls away.
-      function drawPhone(pos) {
-        const last = cycles.length - 1;
-        const index = Math.min(Math.floor(pos), last);
-        const t = pos - index;
-        const from = cycles[index];
-        const next = cycles[index + 1];
-        cycles.forEach((cycle) => {
-          let shown = 0;
-          if (cycle === from) shown = next ? 1 - smooth(PHOTO_HOLDS, PHOTO_GONE, t) : 1;
-          else if (cycle === next) shown = smooth(NEXT_STARTS, NEXT_ARRIVED, t);
-          setPhoto(cycle, shown);
-        });
-        if (!inStory) return;
-        const mix = smooth(NEXT_STARTS, NEXT_ARRIVED, t);
-        snapColour(from.lab.map((v, k) => v + ((next || from).lab[k] - v) * mix));
-      }
-
-      function glide() {
-        gliding = false;
-        const now = performance.now();
-        const frames = Math.min(now - lastGlide, 100) / FRAME_MS;
-        lastGlide = now;
-        const ease = 1 - Math.pow(1 - GLIDE, frames);
-        shownPos += (aimPos - shownPos) * ease;
-        if (Math.abs(aimPos - shownPos) < 0.001) shownPos = aimPos;
-        drawPhone(shownPos);
-        if (shownPos !== aimPos) {
-          gliding = true;
-          requestAnimationFrame(glide);
-        }
-      }
-
-      function runPhoneCycles() {
-        const height = window.innerHeight;
-        const last = cycles.length - 1;
-        const sceneH = scenes.firstChild.offsetHeight;
-        const unit = sceneH / (1 + HOLD); // one screen
-        const hold = sceneH - unit;
-        const scrolled = -scenes.getBoundingClientRect().top;
-
-        cycles.forEach((cycle, i) => {
-          // Pinned during its hold, then it rises with the page.
-          const into = scrolled - i * sceneH;
-          cycle.text.style.transform = "translateY(" + Math.max(0, Math.min(into, hold)) + "px)";
-          // Gone before it climbs onto the sharp part of the next photo.
-          const top = cycle.text.getBoundingClientRect().top;
-          cycle.text.style.opacity = Math.max(0, Math.min(1, (top - height * 0.3) / (height * 0.25)));
-        });
-
-        const index = Math.max(0, Math.min(Math.floor(scrolled / sceneH), last));
-        const t = index === last ? 0 : Math.max(0, Math.min(1, (scrolled - index * sceneH - hold) / unit));
-        aimPos = index + t;
-        inStory = scrolled <= last * sceneH + hold;
-
-        if (shownPos === null || reduceMotion.matches) {
-          shownPos = aimPos;
-          drawPhone(shownPos);
-        } else if (!gliding && shownPos !== aimPos) {
-          gliding = true;
-          lastGlide = performance.now();
-          requestAnimationFrame(glide);
-        }
-        return inStory;
-      }
-
       let shownPhoto = null;
 
       function showPhoto(src) {
@@ -795,7 +680,6 @@
 
       function onScroll() {
         scrollQueued = false;
-        if (phone.matches && cycles.length && runPhoneCycles()) return;
         const middle = window.innerHeight / 2;
         const active = sections.find(({ el: s }) => {
           const r = s.getBoundingClientRect();
@@ -816,12 +700,6 @@
       }
       window.addEventListener("scroll", queueScroll, { passive: true });
       window.addEventListener("resize", queueScroll);
-      // Turning a phone can cross over to the PC version, which is all CSS.
-      phone.addEventListener("change", () => {
-        cycles.forEach(({ img, text }) => {
-          img.style.opacity = img.style.filter = text.style.opacity = text.style.transform = "";
-        });
-      });
       // Each photo that loads pushes the page down: "load" doesn't bubble,
       // hence the capture.
       root.addEventListener("load", queueScroll, true);
