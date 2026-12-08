@@ -213,6 +213,10 @@ var SITE_CONFIG = {
         {
           "label": "Objectifs",
           "title": "AF Nikkor 28-70mm f/3.5-4.5D"
+        },
+        {
+          "label": "Objectifs",
+          "title": "AF Nikkor 20-35mm f/2.8D"
         }
       ],
       "story": [
