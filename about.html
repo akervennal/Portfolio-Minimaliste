@@ -357,7 +357,11 @@
         .scene:first-child {
           position: relative;
           display: block;
-          height: 100svh;
+          /* As tall as the screen once Safari's bars fold away, so the next
+             scene never shows under this one. The photo and the sentence
+             stay within the smaller screen, with the bars out: the extra
+             room at the bottom is only colour. */
+          height: 100lvh;
           min-height: 0;
           padding: 0;
           scroll-snap-align: start;
