@@ -911,6 +911,40 @@
         });
       }
 
+      // Link previews (WhatsApp, iMessage…) and search engines read the
+      // page as it is on disk, without running its script: the title and
+      // description set here are copied into each page's head. Only those
+      // four values are touched, and a page is only rewritten if one of
+      // them changed.
+      const PAGE_FILES = { home: "index.html", archive: "archive.html", auto: "auto.html", about: "about.html" };
+
+      function attr(text) {
+        return String(text).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      async function syncPageHeads() {
+        for (const [key, file] of Object.entries(PAGE_FILES)) {
+          const page = cfg.site.pages[key];
+          if (!page) continue;
+          const handle = await root.getFileHandle(file).catch(() => null);
+          if (!handle) continue;
+          const before = await (await handle.getFile()).text();
+          let after = before;
+          const set = (pattern, value) => {
+            if (value) after = after.replace(pattern, (_, start, end) => start + attr(value) + end);
+          };
+          // A function as replacement: a "$" in the text stays a "$".
+          set(/(<title>)[^<]*(<\/title>)/, page.title);
+          set(/(<meta\s+name="description"\s+content=")[^"]*(")/, page.description);
+          set(/(<meta\s+property="og:title"\s+content=")[^"]*(")/, page.title);
+          set(/(<meta\s+property="og:description"\s+content=")[^"]*(")/, page.description);
+          if (after === before) continue;
+          const w = await handle.createWritable();
+          await w.write(after);
+          await w.close();
+        }
+      }
+
       async function save() {
         const [problem] = problems();
         if (problem) {
@@ -930,6 +964,12 @@
         diskText = text;
         savedJson = json();
         refreshBar();
+        try {
+          await syncPageHeads();
+        } catch (e) {
+          toast("Enregistré, mais les titres des pages n'ont pas pu être recopiés dans les fichiers HTML : " + e.message, { error: true });
+          return;
+        }
         toast("Enregistré sur ton PC. Pour publier : double-clique sur « Mettre en ligne.bat » dans le dossier du site.", { stay: false });
       }
 

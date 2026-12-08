@@ -1,12 +1,13 @@
 @echo off
-rem Publishes what the admin saved: config, photos and favicon only.
+rem Publishes what the admin saved: config, photos, favicon, and the four
+rem pages, whose title and description the admin copies into their head.
 chcp 65001 >nul
 cd /d "%~dp0"
 
 echo Mise en ligne du site...
 echo.
 
-git add site-config.js images Favicon
+git add site-config.js images Favicon index.html archive.html auto.html about.html
 git diff --cached --quiet
 if not errorlevel 1 (
   echo Rien de nouveau a mettre en ligne.
