@@ -84,6 +84,58 @@ const lbCounter = document.getElementById("lbCounter");
 let lbPhotos = [];
 let lbItems = []; // one <img> per photo, index-aligned with lbPhotos
 let lbIndex = 0;
+// Shooting data of the photos, from photo-info.js (built from the
+// Lightroom originals), as a small spec sheet that belongs to its photo:
+// beside it on a computer, under it on the phone strip.
+const SPEC_ROWS = [
+  ["Objectif", (i) => i.lens],
+  ["Focale", (i) => i.focal && i.focal + "mm"],
+  // what the framing looks like: the D7500's sensor crops by 1.5
+  ["Focale éq.", (i) => i.focal35 && i.focal35 + "mm"],
+  ["Ouverture", (i) => i.aperture && "f/" + i.aperture],
+  ["Vitesse", (i) => i.exposure && i.exposure + " s"],
+  ["ISO", (i) => i.iso],
+];
+
+// The config writes paths for the web ("R%C3%A9publique"), photo-info.js
+// as they are on disk.
+function photoInfo(src) {
+  const all = window.PHOTO_INFO;
+  if (!all || !src) return null;
+  let key = src;
+  try {
+    key = decodeURIComponent(src);
+  } catch (e) {}
+  return all[key.replace(/^\.?\//, "").normalize("NFC")] || null;
+}
+
+function fillSpecs(dl, info) {
+  dl.replaceChildren();
+  if (!info) return dl;
+  SPEC_ROWS.forEach(([label, get]) => {
+    const value = get(info);
+    if (value == null || value === "") return;
+    const dt = document.createElement("dt");
+    dt.textContent = label;
+    const dd = document.createElement("dd");
+    dd.textContent = value;
+    dl.append(dt, dd);
+  });
+  return dl;
+}
+
+function lbUpdateMeta() {
+  lbCounter.textContent = lbIndex + 1 + " / " + lbPhotos.length;
+  // Strip: only the centred photo shows its sheet, not the neighbours
+  // peeking in at the edges.
+  if (lbFree) lbItems.forEach((img, k) => img.parentElement.classList.toggle("is-current", k === lbIndex));
+}
+
+// Strip: each photo's slot, all the same width, is what gets centred.
+function lbSlot(img) {
+  return img.closest(".lb-slot") || img;
+}
+
 // Phone: the photos are a strip scrolled freely by the finger instead of
 // the carousel below (see .lb.free in gallery.css). Chosen on opening.
 const lbPhone = matchMedia("(max-width: 700px)");
@@ -110,11 +162,28 @@ function wrapOffset(k, active, n) {
   return offset;
 }
 
+// Beside the photo, its spec sheet: the gap plus its width at most. The
+// photo and the sheet are centred together. Same 240 as gallery.css.
+const LB_SPECS_GAP = 24;
+const LB_SPECS_ROOM = 240;
+
+// A photo's sheet follows it: against its right side, level with its
+// bottom (the photo is centred on the height), seen only at the centre.
+function placeItemSpecs(img, tx, op, H) {
+  const specs = img._specs;
+  if (!specs) return;
+  const ty = H / 2 + img.offsetHeight / 2 - specs.offsetHeight;
+  specs.style.transform = "translate3d(" + (tx + img.offsetWidth + LB_SPECS_GAP) + "px, " + ty + "px, 0)";
+  specs.style.opacity = op;
+}
+
 function layoutLightbox() {
   if (lbFree) return; // the strip lays itself out
   const W = lbStage.clientWidth;
+  const H = lbStage.clientHeight;
   const S = lbSliverWidth();
   const n = lbItems.length;
+  const room = lb.classList.contains("has-specs") ? LB_SPECS_ROOM : 0;
   lbItems.forEach((img, k) => {
     const offset = wrapOffset(k, lbIndex, n);
     const w = img.offsetWidth;
@@ -125,15 +194,17 @@ function layoutLightbox() {
     const was = img.dataset.offset;
     img.dataset.offset = offset;
     if (was !== undefined && Math.abs(offset - was) > 1) {
-      img.style.transition = "none";
+      const parked = [img, img._specs].filter(Boolean);
+      parked.forEach((node) => (node.style.transition = "none"));
       img.style.transform = "translate3d(" + (offset > 0 ? W + 40 : -w - 40) + "px, -50%, 0)";
       img.style.opacity = 0;
+      placeItemSpecs(img, offset > 0 ? W + 40 : -w - 40 - LB_SPECS_ROOM, 0, H);
       img.getBoundingClientRect(); // commits that position before the slide
-      img.style.transition = "";
+      parked.forEach((node) => (node.style.transition = ""));
     }
     let tx, op;
     if (offset === 0) {
-      tx = (W - w) / 2;
+      tx = (W - w - room) / 2;
       op = 1;
     } else if (offset === 1) {
       tx = W - S;
@@ -150,6 +221,7 @@ function layoutLightbox() {
     }
     img.style.transform = "translate3d(" + tx + "px, -50%, 0)";
     img.style.opacity = op;
+    placeItemSpecs(img, tx, offset === 0 ? 1 : 0, H);
   });
 }
 
@@ -198,10 +270,24 @@ function buildLightboxItems(photos) {
     if (lbFree) {
       const slot = document.createElement("div");
       slot.className = "lb-slot";
-      slot.appendChild(img);
+      const fig = document.createElement("div");
+      fig.className = "lb-fig";
+      fig.appendChild(img);
+      const info = photoInfo(src);
+      if (info) {
+        fig.classList.add("has-specs");
+        fig.appendChild(fillSpecs(document.createElement("dl"), info)).className = "specs";
+      }
+      slot.appendChild(fig);
       lbStage.appendChild(slot);
     } else {
       lbStage.appendChild(img);
+      const info = photoInfo(src);
+      if (info) {
+        img._specs = fillSpecs(document.createElement("dl"), info);
+        img._specs.className = "specs lb-item-specs";
+        lbStage.appendChild(img._specs);
+      }
     }
     return img;
   });
@@ -220,8 +306,8 @@ function layoutLightboxInstant() {
 
 // Strip: brings photo i to the centre.
 function centreLbItem(i, smooth) {
-  const item = lbItems[i];
-  if (!item) return;
+  if (!lbItems[i]) return;
+  const item = lbSlot(lbItems[i]);
   lbStage.scrollTo({
     left: item.offsetLeft - (lbStage.clientWidth - item.offsetWidth) / 2,
     behavior: smooth ? "smooth" : "auto",
@@ -237,7 +323,8 @@ lbStage.addEventListener(
     const centre = lbStage.scrollLeft + lbStage.clientWidth / 2;
     let best = lbIndex;
     let bestGap = Infinity;
-    lbItems.forEach((item, k) => {
+    lbItems.forEach((img, k) => {
+      const item = lbSlot(img);
       const gap = Math.abs(item.offsetLeft + item.offsetWidth / 2 - centre);
       if (gap < bestGap) {
         bestGap = gap;
@@ -247,7 +334,7 @@ lbStage.addEventListener(
     if (best === lbIndex) return;
     lbIndex = best;
     promoteLightbox();
-    lbCounter.textContent = lbIndex + 1 + " / " + lbPhotos.length;
+    lbUpdateMeta();
   },
   { passive: true },
 );
@@ -263,7 +350,7 @@ function showLbIndex(i) {
   lbIndex = next;
   promoteLightbox();
   layoutLightbox();
-  lbCounter.textContent = lbIndex + 1 + " / " + lbPhotos.length;
+  lbUpdateMeta();
 }
 
 function openLightbox(photos, i, thumbImg) {
@@ -271,6 +358,9 @@ function openLightbox(photos, i, thumbImg) {
   lbIndex = (i + photos.length) % photos.length;
   lbFree = lbPhone.matches;
   lb.classList.toggle("free", lbFree);
+  // Room for the spec sheet as soon as one photo of the set has one, so
+  // the layout doesn't change from one photo to the next.
+  lb.classList.toggle("has-specs", photos.some(photoInfo));
   document.body.style.overflow = "hidden";
 
   buildLightboxItems(photos);
@@ -281,7 +371,7 @@ function openLightbox(photos, i, thumbImg) {
     lb.classList.add("open");
     layoutLightboxInstant();
     if (lbFree) centreLbItem(lbIndex, false);
-    lbCounter.textContent = lbIndex + 1 + " / " + lbPhotos.length;
+    lbUpdateMeta();
   };
 
   if (thumbImg && document.startViewTransition) {

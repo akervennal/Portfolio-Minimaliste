@@ -7,7 +7,7 @@ cd /d "%~dp0"
 echo Mise en ligne du site...
 echo.
 
-git add site-config.js images Favicon index.html archive.html auto.html about.html
+git add site-config.js photo-info.js images Favicon index.html archive.html auto.html about.html
 git diff --cached --quiet
 if not errorlevel 1 (
   echo Rien de nouveau a mettre en ligne.

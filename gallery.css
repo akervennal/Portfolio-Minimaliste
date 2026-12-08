@@ -218,6 +218,49 @@ a.yr-head:hover .yr-meta {
   color: var(--muted);
 }
 
+/* Spec sheet: the shooting data of a photo, a label column and a value
+   column. On a computer each photo has its own, against its right side
+   and level with its bottom, laid out with it by layoutLightbox: it slides
+   in and out with its photo. The photo and its sheet are centred together.
+   On the phone strip, it sits under its photo (see .lb-fig). */
+.specs {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 3px 16px;
+  width: max-content;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  pointer-events: none;
+}
+.specs dt {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.specs dd {
+  margin: 0;
+  color: var(--ink);
+}
+.lb-item-specs {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  transition:
+    transform 0.7s var(--ease),
+    opacity 0.5s var(--ease);
+}
+.lb-no-anim .lb-item-specs {
+  transition: none;
+}
+/* Room for the sheet beside the photo (LB_SPECS_ROOM in gallery.js),
+   between the neighbours' edges. */
+.lb.has-specs:not(.free) .lb-item {
+  max-width: min(78vw, calc(100vw - 2 * 48px - 40px - 240px));
+}
+
 /* Phone: the photos are a strip that scrolls freely under the finger,
    with no snapping, and stops wherever it's let go. One slot per photo,
    all the same size, so that a photo loading late doesn't push the
@@ -254,6 +297,16 @@ a.yr-head:hover .yr-meta {
   align-items: center;
   justify-content: center;
 }
+/* The photo, and its spec sheet just under it, flush with its left edge:
+   the two are centred together in the slot and scroll together. */
+.lb-fig {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 100%;
+  max-height: 100%;
+}
 .lb.free .lb-item {
   position: static;
   max-width: 100%;
@@ -261,6 +314,23 @@ a.yr-head:hover .yr-meta {
   transform: none !important;
   opacity: 1 !important;
   transition: none;
+}
+/* leaves the sheet's height (6 rows) under the photo */
+.lb-fig.has-specs .lb-item {
+  max-height: calc(80svh - 120px);
+}
+.lb-fig .specs {
+  gap: 2px 14px;
+  font-size: 11px;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease);
+}
+/* only the centred photo's sheet: not the neighbours' at the edges */
+.lb-fig.is-current .specs {
+  opacity: 1;
+}
+.lb-fig .specs dt {
+  font-size: 10px;
 }
 /* the strip is the navigation: no previous/next areas over it */
 .lb.free .lb-nav {
