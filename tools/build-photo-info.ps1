@@ -14,9 +14,12 @@ $records = @((Get-Content ".lightroom-exif.json" -Raw | ConvertFrom-Json).PSObje
 $byName = @{}; $byNumber = @{}
 foreach ($r in $records) {
   $byName[[IO.Path]::GetFileNameWithoutExtension($r.file).ToLower()] = $r
+  # Every file with that camera number: the same photo downloaded twice,
+  # or another one 10,000 shots apart. Sorted out per site photo below.
   if ($r.file -match '(MEL|IMG|DSC)_\d+') {
     $n = $matches[0].ToUpper()
-    if ($byNumber.ContainsKey($n)) { $byNumber[$n] = $null } else { $byNumber[$n] = $r } # ambiguous: by name only
+    if (-not $byNumber[$n]) { $byNumber[$n] = New-Object System.Collections.ArrayList }
+    [void]$byNumber[$n].Add($r)
   }
 }
 
@@ -38,7 +41,9 @@ function Get-LensName($r) {
       "20-35-2.8" { return "Nikkor 20-35mm f/2.8D" }
     }
     $f = if ($range[0] -eq $range[1]) { "$([math]::Round($range[0]))mm" } else { "$([math]::Round($range[0]))-$([math]::Round($range[1]))mm" }
-    return "$f f/$([math]::Round($range[2], 1))"
+    $wide = [math]::Round($range[2], 1); $long = [math]::Round($range[3], 1)
+    $ap = if ($long -and $long -ne $wide) { "f/$wide-$long" } else { "f/$wide" }
+    return "$f $ap"
   }
   if ($r.lens) { return $r.lens }
   return $null
@@ -57,41 +62,60 @@ function Get-Hash($path) {
 }
 function Get-Distance($a, $b) { $d = 0; for ($i = 0; $i -lt 256; $i++) { if ($a[$i] -ne $b[$i]) { $d++ } }; $d }
 
+# The same photo can come twice (downloaded in two albums): same camera
+# number, same second. Counted once when telling photos apart.
+function Get-ShotId($r) { if ($r.file -match '(MEL|IMG|DSC)_\d+') { $matches[0].ToUpper() + "|" + $r.date } else { $r.file } }
+
+$hashOf = @{}
+function Get-SiteHash($f) {
+  if (-not $hashOf.ContainsKey($f.FullName)) { $hashOf[$f.FullName] = Get-Hash $f.FullName }
+  $hashOf[$f.FullName]
+}
+
+# A site photo's Lightroom file, by its name or its camera number. The
+# camera counts to 9999 and starts again: the same number comes back every
+# 10,000 shots. So a candidate must be from the album's year, when the
+# folder has one, and the one that looks most like the photo (wrong ones
+# measured 72 and more, right ones 45 at most).
+function Find-Record($f) {
+  $year = if ($f.Directory.Name -match '(19|20)\d\d') { $matches[0] } else { $null }
+  $byYear = { param($r) -not $year -or -not $r.date -or $r.date.StartsWith($year) }
+  $r = $byName[[IO.Path]::GetFileNameWithoutExtension($f.Name).ToLower()]
+  if ($r -and (& $byYear $r)) { return $r }
+  if ($f.Name -notmatch '(MEL|IMG|DSC)_\d+') { return $null }
+  $cands = @($byNumber[$matches[0].ToUpper()] | Where-Object { $_ -and (& $byYear $_) })
+  if (-not $cands.Count) { return $null }
+  $withHash = @($cands | Where-Object { $_.hash })
+  if (-not $withHash.Count) { if ($cands.Count -eq 1) { return $cands[0] } else { return $null } }
+  $h = Get-SiteHash $f
+  if (-not $h) { return $null }
+  $best = $withHash | ForEach-Object { [pscustomobject]@{ r = $_; d = (Get-Distance $h $_.hash) } } | Sort-Object d | Select-Object -First 1
+  if ($best.d -le 60) { return $best.r }
+  return $null
+}
+
 $info = [ordered]@{}
 $byHash = 0; $missing = @()
-$site = Get-ChildItem images -Recurse -File -Include *.jpg, *.jpeg, *.png | Where-Object { $_.FullName -notmatch '\\images\\og\.jpg$' } | Sort-Object FullName
+$site = Get-ChildItem images -Recurse -File -Include *.jpg, *.jpeg, *.png | Where-Object { $_.FullName -notmatch '[\\/]images[\\/]og\.jpg$' } | Sort-Object FullName
 
-# Lightroom files already claimed by a site photo's name or number: an
-# unnamed photo can't be one of those.
-$claimed = @{}
+# Shots already claimed by a site photo's name or number: an unnamed photo
+# can't be one of those.
+$found = @{}; $claimed = @{}
 foreach ($f in $site) {
-  $c = $byName[[IO.Path]::GetFileNameWithoutExtension($f.Name).ToLower()]
-  if (-not $c -and $f.Name -match '(MEL|IMG|DSC)_\d+') { $c = $byNumber[$matches[0].ToUpper()] }
-  if ($c) { $claimed[$c.file] = $true }
+  $c = Find-Record $f
+  if ($c) { $found[$f.FullName] = $c; $claimed[(Get-ShotId $c)] = $true }
 }
-$free = @($records | Where-Object { $_.hash -and -not $claimed[$_.file] })
+$seen = @{}
+$free = @($records | Where-Object { $_.hash -and -not $claimed[(Get-ShotId $_)] } | Where-Object { $id = Get-ShotId $_; if ($seen[$id]) { $false } else { $seen[$id] = $true; $true } })
 
 foreach ($f in $site) {
   $rel = ($f.FullName.Substring($root.Length + 1) -replace '\\', '/').Normalize([Text.NormalizationForm]::FormC)
-  $base = [IO.Path]::GetFileNameWithoutExtension($f.Name).ToLower()
-  $r = $byName[$base]
-  if (-not $r -and $f.Name -match '(MEL|IMG|DSC)_\d+') {
-    # The camera counts to 9999 and starts again: the same number comes
-    # back every 10,000 shots. So a match on the number alone must have the
-    # album's year, when its folder has one, and look like the same photo
-    # (wrong ones measured 72 and more, right ones 45 at most).
-    $r = $byNumber[$matches[0].ToUpper()]
-    if ($r -and $f.Directory.Name -match '(19|20)\d\d' -and $r.date -and -not $r.date.StartsWith($matches[0])) { $r = $null }
-    if ($r -and $r.hash) {
-      $h = Get-Hash $f.FullName
-      if ($h -and (Get-Distance $h $r.hash) -gt 60) { $r = $null }
-    }
-  }
+  $r = $found[$f.FullName]
   if (-not $r -and $f.Name -notmatch '(MEL|IMG|DSC)_\d+' -and $free.Count) {
     # No number in the name: the closest image, only if it's very close
     # and clearly closer than the next one. The RAW previews don't carry
     # the Lightroom edits, so a loose match would be a wrong one.
-    $h = Get-Hash $f.FullName
+    $h = Get-SiteHash $f
     if ($h) {
       $ranked = $free | ForEach-Object { [pscustomobject]@{ r = $_; d = (Get-Distance $h $_.hash) } } | Sort-Object d | Select-Object -First 2
       $gap = if (@($ranked).Count -gt 1) { $ranked[1].d - $ranked[0].d } else { 99 }
