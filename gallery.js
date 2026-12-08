@@ -97,6 +97,9 @@ const SPEC_ROWS = [
   ["ISO", (i) => i.iso],
 ];
 
+// Fills every row, to take a full sheet's height.
+const SPEC_PLACEHOLDER = { lens: "-", focal: 1, focal35: 1, aperture: 1, exposure: "-", iso: 1 };
+
 // The config writes paths for the web ("R%C3%A9publique"), photo-info.js
 // as they are on disk.
 function photoInfo(src) {
@@ -273,10 +276,15 @@ function buildLightboxItems(photos) {
       const fig = document.createElement("div");
       fig.className = "lb-fig";
       fig.appendChild(img);
+      // A photo without data still keeps a sheet's room, empty and unseen,
+      // when others of the set have one: every photo sits in the same place.
       const info = photoInfo(src);
-      if (info) {
+      if (info || lb.classList.contains("has-specs")) {
         fig.classList.add("has-specs");
-        fig.appendChild(fillSpecs(document.createElement("dl"), info)).className = "specs";
+        const dl = fillSpecs(document.createElement("dl"), info || SPEC_PLACEHOLDER);
+        dl.className = "specs";
+        if (!info) dl.style.visibility = "hidden";
+        fig.appendChild(dl);
       }
       slot.appendChild(fig);
       lbStage.appendChild(slot);

@@ -75,25 +75,38 @@ function Get-SiteHash($f) {
   $hashOf[$f.FullName]
 }
 
+# The year in an album's folder name, if any.
+function Get-FolderYear($f) { if ($f.Directory.Name -match '(19|20)\d\d') { $matches[0] } else { $null } }
+
 # A site photo's Lightroom file, by its name or its camera number. The
 # camera counts to 9999 and starts again: the same number comes back every
-# 10,000 shots. So a candidate must be from the album's year, when the
-# folder has one, and the one that looks most like the photo (wrong ones
-# measured 72 and more, right ones 45 at most).
+# 10,000 shots. Measured: wrong candidates 72 and more apart, right ones 45
+# at most, the same image 8 at most. So, in that order:
+#  - the same image (8 at most) is the one, whatever its date: a folder's
+#    year can be off (24h du Mans "2025", shot in June 2024);
+#  - else one from the album's year, when the folder has one: the same
+#    number in the same year is the same photo, however it was cropped;
+#  - else, with no year to go by, one that looks like it (60 at most).
 function Find-Record($f) {
-  $year = if ($f.Directory.Name -match '(19|20)\d\d') { $matches[0] } else { $null }
-  $byYear = { param($r) -not $year -or -not $r.date -or $r.date.StartsWith($year) }
-  $r = $byName[[IO.Path]::GetFileNameWithoutExtension($f.Name).ToLower()]
-  if ($r -and (& $byYear $r)) { return $r }
-  if ($f.Name -notmatch '(MEL|IMG|DSC)_\d+') { return $null }
-  $cands = @($byNumber[$matches[0].ToUpper()] | Where-Object { $_ -and (& $byYear $_) })
+  $num = if ($f.Name -match '(MEL|IMG|DSC)_\d+') { $matches[0].ToUpper() } else { $null }
+  $cands = @()
+  $named = $byName[[IO.Path]::GetFileNameWithoutExtension($f.Name).ToLower()]
+  if ($named) { $cands += $named }
+  if ($num -and $byNumber[$num]) { $cands += @($byNumber[$num]) }
   if (-not $cands.Count) { return $null }
-  $withHash = @($cands | Where-Object { $_.hash })
-  if (-not $withHash.Count) { if ($cands.Count -eq 1) { return $cands[0] } else { return $null } }
   $h = Get-SiteHash $f
-  if (-not $h) { return $null }
-  $best = $withHash | ForEach-Object { [pscustomobject]@{ r = $_; d = (Get-Distance $h $_.hash) } } | Sort-Object d | Select-Object -First 1
-  if ($best.d -le 60) { return $best.r }
+  if ($h) {
+    $best = $cands | Where-Object { $_.hash } | ForEach-Object { [pscustomobject]@{ r = $_; d = (Get-Distance $h $_.hash) } } | Sort-Object d | Select-Object -First 1
+    if ($best -and $best.d -le 8) { return $best.r }
+  }
+  $year = Get-FolderYear $f
+  if ($year) {
+    $inYear = @($cands | Where-Object { $_.date -and $_.date.StartsWith($year) } | Sort-Object { Get-ShotId $_ } -Unique)
+    if ($inYear.Count -eq 1) { return $inYear[0] }
+    return $null
+  }
+  if ($best -and $best.d -le 60) { return $best.r }
+  if ($named -and -not $named.hash) { return $named }
   return $null
 }
 
@@ -115,14 +128,18 @@ foreach ($f in $site) {
   $rel = ($f.FullName.Substring($root.Length + 1) -replace '\\', '/').Normalize([Text.NormalizationForm]::FormC)
   $r = $found[$f.FullName]
   if (-not $r -and $f.Name -notmatch '(MEL|IMG|DSC)_\d+' -and $free.Count) {
-    # No number in the name: the closest image, only if it's very close
-    # and clearly closer than the next one. The RAW previews don't carry
-    # the Lightroom edits, so a loose match would be a wrong one.
+    # No number in the name: the closest image of the album's year, only if
+    # it's very close and clearly closer than the next one, or identical
+    # (a burst: the next frame looks almost the same, with the same
+    # settings). The RAW previews don't carry the Lightroom edits, so a
+    # loose match would be a wrong one.
     $h = Get-SiteHash $f
-    if ($h) {
-      $ranked = $free | ForEach-Object { [pscustomobject]@{ r = $_; d = (Get-Distance $h $_.hash) } } | Sort-Object d | Select-Object -First 2
+    $year = Get-FolderYear $f
+    $pool = if ($year) { @($free | Where-Object { $_.date -and $_.date.StartsWith($year) }) } else { $free }
+    if ($h -and $pool.Count) {
+      $ranked = $pool | ForEach-Object { [pscustomobject]@{ r = $_; d = (Get-Distance $h $_.hash) } } | Sort-Object d | Select-Object -First 2
       $gap = if (@($ranked).Count -gt 1) { $ranked[1].d - $ranked[0].d } else { 99 }
-      if ($ranked[0].d -le 12 -and $gap -ge 10) { $r = $ranked[0].r; $byHash++; "  par l'image: $rel -> $($r.file) (écart $($ranked[0].d))" }
+      if (($ranked[0].d -le 12 -and $gap -ge 10) -or ($ranked[0].d -le 1 -and $gap -ge 2)) { $r = $ranked[0].r; $byHash++; "  par l'image: $rel -> $($r.file) (écart $($ranked[0].d))" }
     }
   }
   if (-not $r -or -not $r.exposure) { $missing += $rel; continue }
