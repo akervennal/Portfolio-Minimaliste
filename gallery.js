@@ -275,13 +275,32 @@ window.addEventListener("keydown", (e) => {
 });
 
 let lbTouchX = 0;
+let lbTouchY = 0;
 lb.addEventListener(
   "touchstart",
   (e) => {
     lbTouchX = e.touches[0].clientX;
+    lbTouchY = e.touches[0].clientY;
   },
   { passive: true },
 );
+
+// Phone: a tap on the white around the photo closes it, like the close
+// button. The edges stay previous/next (their buttons sit above the
+// stage), and a tap on the photo itself does nothing. A finger that
+// moved was a swipe, not a tap.
+const lbPhone = matchMedia("(max-width: 700px)");
+lbStage.addEventListener("click", (e) => {
+  if (!lbPhone.matches || !lb.classList.contains("open")) return;
+  if (Math.hypot(e.clientX - lbTouchX, e.clientY - lbTouchY) > 10) return;
+  const photo = lbItems[lbIndex];
+  if (photo) {
+    const r = photo.getBoundingClientRect();
+    const onPhoto = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    if (onPhoto) return;
+  }
+  closeLightbox();
+});
 lb.addEventListener(
   "touchend",
   (e) => {
