@@ -113,6 +113,19 @@ function layoutLightbox() {
   lbItems.forEach((img, k) => {
     const offset = wrapOffset(k, lbIndex, n);
     const w = img.offsetWidth;
+    // In a small set, a photo wraps from one side to the other (with 3,
+    // the left one becomes the right one). Sliding it there would cross
+    // the screen in front of the others: instead it leaves at once and
+    // comes in from just off-screen, on the side it now belongs to.
+    const was = img.dataset.offset;
+    img.dataset.offset = offset;
+    if (was !== undefined && Math.abs(offset - was) > 1) {
+      img.style.transition = "none";
+      img.style.transform = "translate3d(" + (offset > 0 ? W + 40 : -w - 40) + "px, -50%, 0)";
+      img.style.opacity = 0;
+      img.getBoundingClientRect(); // commits that position before the slide
+      img.style.transition = "";
+    }
     let tx, op;
     if (offset === 0) {
       tx = (W - w) / 2;
