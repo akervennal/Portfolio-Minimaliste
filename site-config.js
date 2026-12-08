@@ -217,6 +217,14 @@ var SITE_CONFIG = {
         {
           "label": "Objectifs",
           "title": "AF Nikkor 20-35mm f/2.8D"
+        },
+        {
+          "label": "Objectifs",
+          "title": "Nikkor 18-55mm f/3.5-5.6"
+        },
+        {
+          "label": "Objectifs",
+          "title": "Nikkor 18-135mm f/3.5-5.6"
         }
       ],
       "story": [
