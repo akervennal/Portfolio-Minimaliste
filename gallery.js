@@ -84,6 +84,10 @@ const lbCounter = document.getElementById("lbCounter");
 let lbPhotos = [];
 let lbItems = []; // one <img> per photo, index-aligned with lbPhotos
 let lbIndex = 0;
+// Phone: the photos are a strip scrolled freely by the finger instead of
+// the carousel below (see .lb.free in gallery.css). Chosen on opening.
+const lbPhone = matchMedia("(max-width: 700px)");
+let lbFree = false;
 
 // The grid stays mounted under the lightbox, so the thumbnail for any
 // index is still on the page; a layout may have reordered it.
@@ -107,6 +111,7 @@ function wrapOffset(k, active, n) {
 }
 
 function layoutLightbox() {
+  if (lbFree) return; // the strip lays itself out
   const W = lbStage.clientWidth;
   const S = lbSliverWidth();
   const n = lbItems.length;
@@ -206,8 +211,46 @@ function layoutLightboxInstant() {
   );
 }
 
+// Strip: brings photo i to the centre.
+function centreLbItem(i, smooth) {
+  const item = lbItems[i];
+  if (!item) return;
+  lbStage.scrollTo({
+    left: item.offsetLeft - (lbStage.clientWidth - item.offsetWidth) / 2,
+    behavior: smooth ? "smooth" : "auto",
+  });
+}
+
+// Strip: the photo nearest the centre is the current one, for the
+// counter, the photos to load, and the one to close back onto.
+lbStage.addEventListener(
+  "scroll",
+  () => {
+    if (!lbFree) return;
+    const centre = lbStage.scrollLeft + lbStage.clientWidth / 2;
+    let best = lbIndex;
+    let bestGap = Infinity;
+    lbItems.forEach((item, k) => {
+      const gap = Math.abs(item.offsetLeft + item.offsetWidth / 2 - centre);
+      if (gap < bestGap) {
+        bestGap = gap;
+        best = k;
+      }
+    });
+    if (best === lbIndex) return;
+    lbIndex = best;
+    promoteLightbox();
+    lbCounter.textContent = lbIndex + 1 + " / " + lbPhotos.length;
+  },
+  { passive: true },
+);
+
 function showLbIndex(i) {
   const n = lbPhotos.length;
+  if (lbFree) {
+    centreLbItem(Math.max(0, Math.min(i, n - 1)), true);
+    return;
+  }
   const next = ((i % n) + n) % n;
   if (next === lbIndex) return;
   lbIndex = next;
@@ -219,6 +262,8 @@ function showLbIndex(i) {
 function openLightbox(photos, i, thumbImg) {
   lbPhotos = photos;
   lbIndex = (i + photos.length) % photos.length;
+  lbFree = lbPhone.matches;
+  lb.classList.toggle("free", lbFree);
   document.body.style.overflow = "hidden";
 
   buildLightboxItems(photos);
@@ -228,10 +273,13 @@ function openLightbox(photos, i, thumbImg) {
   const apply = () => {
     lb.classList.add("open");
     layoutLightboxInstant();
+    if (lbFree) centreLbItem(lbIndex, false);
     lbCounter.textContent = lbIndex + 1 + " / " + lbPhotos.length;
   };
 
-  if (thumbImg && document.startViewTransition) {
+  // The strip only fades in: the photo fills a fixed slot there, and
+  // morphing the thumbnail into it would stretch it along the way.
+  if (thumbImg && document.startViewTransition && !lbFree) {
     thumbImg.style.viewTransitionName = "lb-photo";
     const transition = document.startViewTransition(() => {
       activeImg.style.viewTransitionName = "lb-photo";
@@ -259,7 +307,7 @@ function closeLightbox() {
 
   const apply = () => lb.classList.remove("open");
 
-  if (thumbImg && activeImg && document.startViewTransition) {
+  if (thumbImg && activeImg && document.startViewTransition && !lbFree) {
     activeImg.style.viewTransitionName = "lb-photo";
     const transition = document.startViewTransition(() => {
       thumbImg.style.viewTransitionName = "lb-photo";
@@ -288,35 +336,49 @@ window.addEventListener("keydown", (e) => {
 });
 
 let lbTouchX = 0;
-let lbTouchY = 0;
 lb.addEventListener(
   "touchstart",
   (e) => {
     lbTouchX = e.touches[0].clientX;
-    lbTouchY = e.touches[0].clientY;
   },
   { passive: true },
 );
 
-// Phone: a tap on the white around the photo closes it, like the close
-// button. The edges stay previous/next (their buttons sit above the
-// stage), and a tap on the photo itself does nothing. A finger that
-// moved was a swipe, not a tap.
-const lbPhone = matchMedia("(max-width: 700px)");
+// Where the photo itself is drawn. In the strip, the <img> is the whole
+// slot and the photo sits whole inside it, centred.
+function photoRect(img) {
+  const r = img.getBoundingClientRect();
+  if (!lbFree || !img.naturalWidth) return r;
+  const scale = Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight);
+  const w = img.naturalWidth * scale;
+  const h = img.naturalHeight * scale;
+  const left = r.left + (r.width - w) / 2;
+  const top = r.top + (r.height - h) / 2;
+  return { left, top, right: left + w, bottom: top + h };
+}
+
+// Phone: a tap on the white around the photos closes them, like the
+// close button; a tap on a photo does nothing. A finger that moved was a
+// swipe, not a tap.
+let lbDownX = 0;
+let lbDownY = 0;
+lbStage.addEventListener("pointerdown", (e) => {
+  lbDownX = e.clientX;
+  lbDownY = e.clientY;
+});
 lbStage.addEventListener("click", (e) => {
   if (!lbPhone.matches || !lb.classList.contains("open")) return;
-  if (Math.hypot(e.clientX - lbTouchX, e.clientY - lbTouchY) > 10) return;
-  const photo = lbItems[lbIndex];
-  if (photo) {
-    const r = photo.getBoundingClientRect();
-    const onPhoto = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-    if (onPhoto) return;
-  }
-  closeLightbox();
+  if (Math.hypot(e.clientX - lbDownX, e.clientY - lbDownY) > 10) return;
+  const onPhoto = lbItems.some((img) => {
+    const r = photoRect(img);
+    return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  });
+  if (!onPhoto) closeLightbox();
 });
 lb.addEventListener(
   "touchend",
   (e) => {
+    if (lbFree) return; // the strip scrolls by itself
     const dx = e.changedTouches[0].clientX - lbTouchX;
     if (Math.abs(dx) < 40) return;
     showLbIndex(lbIndex + (dx < 0 ? 1 : -1));
@@ -327,5 +389,7 @@ lb.addEventListener(
 // Keeps the carousel's pixel-based layout correct across
 // orientation changes / window resizes while it's open.
 window.addEventListener("resize", () => {
-  if (lb.classList.contains("open")) layoutLightboxInstant();
+  if (!lb.classList.contains("open")) return;
+  if (lbFree) centreLbItem(lbIndex, false);
+  else layoutLightboxInstant();
 });

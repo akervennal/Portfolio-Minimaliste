@@ -218,6 +218,52 @@ a.yr-head:hover .yr-meta {
   color: var(--muted);
 }
 
+/* Phone: the photos are a strip that scrolls freely under the finger,
+   with no snapping, and stops wherever it's let go. One slot per photo,
+   all the same size, so that a photo loading late doesn't push the
+   others: each photo sits whole inside its slot. The slot is as wide as
+   the centred photo, and the edges of its neighbours peek in. */
+.lb.free .lb-stage {
+  --slot: 78vw;
+  --edge: 28px; /* what shows of each neighbour */
+  --gap: calc((100vw - var(--slot)) / 2 - var(--edge));
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  touch-action: pan-x;
+  scrollbar-width: none;
+}
+.lb.free .lb-stage::-webkit-scrollbar {
+  display: none;
+}
+/* Room before the first and after the last, so they can be centred.
+   Not padding: Safari drops the end padding of a scrolling strip. */
+.lb.free .lb-stage::before,
+.lb.free .lb-stage::after {
+  content: "";
+  flex: 0 0 calc((100vw - var(--slot)) / 2 - var(--gap));
+}
+.lb.free .lb-item {
+  position: relative;
+  top: auto;
+  flex: 0 0 var(--slot);
+  width: var(--slot);
+  height: 80svh;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  transform: none !important;
+  opacity: 1 !important;
+  transition: none;
+}
+/* the strip is the navigation: no previous/next areas over it */
+.lb.free .lb-nav {
+  display: none;
+}
+
 @media (max-width: 700px) {
   .yr-y,
   .yr-meta {
