@@ -195,7 +195,14 @@ function buildLightboxItems(photos) {
       },
       { once: true },
     );
-    lbStage.appendChild(img);
+    if (lbFree) {
+      const slot = document.createElement("div");
+      slot.className = "lb-slot";
+      slot.appendChild(img);
+      lbStage.appendChild(slot);
+    } else {
+      lbStage.appendChild(img);
+    }
     return img;
   });
 }
@@ -277,9 +284,7 @@ function openLightbox(photos, i, thumbImg) {
     lbCounter.textContent = lbIndex + 1 + " / " + lbPhotos.length;
   };
 
-  // The strip only fades in: the photo fills a fixed slot there, and
-  // morphing the thumbnail into it would stretch it along the way.
-  if (thumbImg && document.startViewTransition && !lbFree) {
+  if (thumbImg && document.startViewTransition) {
     thumbImg.style.viewTransitionName = "lb-photo";
     const transition = document.startViewTransition(() => {
       activeImg.style.viewTransitionName = "lb-photo";
@@ -307,7 +312,7 @@ function closeLightbox() {
 
   const apply = () => lb.classList.remove("open");
 
-  if (thumbImg && activeImg && document.startViewTransition && !lbFree) {
+  if (thumbImg && activeImg && document.startViewTransition) {
     activeImg.style.viewTransitionName = "lb-photo";
     const transition = document.startViewTransition(() => {
       thumbImg.style.viewTransitionName = "lb-photo";
@@ -344,19 +349,6 @@ lb.addEventListener(
   { passive: true },
 );
 
-// Where the photo itself is drawn. In the strip, the <img> is the whole
-// slot and the photo sits whole inside it, centred.
-function photoRect(img) {
-  const r = img.getBoundingClientRect();
-  if (!lbFree || !img.naturalWidth) return r;
-  const scale = Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight);
-  const w = img.naturalWidth * scale;
-  const h = img.naturalHeight * scale;
-  const left = r.left + (r.width - w) / 2;
-  const top = r.top + (r.height - h) / 2;
-  return { left, top, right: left + w, bottom: top + h };
-}
-
 // Phone: a tap on the white around the photos closes them, like the
 // close button; a tap on a photo does nothing. A finger that moved was a
 // swipe, not a tap.
@@ -370,7 +362,7 @@ lbStage.addEventListener("click", (e) => {
   if (!lbPhone.matches || !lb.classList.contains("open")) return;
   if (Math.hypot(e.clientX - lbDownX, e.clientY - lbDownY) > 10) return;
   const onPhoto = lbItems.some((img) => {
-    const r = photoRect(img);
+    const r = img.getBoundingClientRect();
     return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
   });
   if (!onPhoto) closeLightbox();

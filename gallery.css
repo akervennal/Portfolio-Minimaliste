@@ -221,8 +221,9 @@ a.yr-head:hover .yr-meta {
 /* Phone: the photos are a strip that scrolls freely under the finger,
    with no snapping, and stops wherever it's let go. One slot per photo,
    all the same size, so that a photo loading late doesn't push the
-   others: each photo sits whole inside its slot. The slot is as wide as
-   the centred photo, and the edges of its neighbours peek in. */
+   others; the photo sits in the middle of its slot at its own shape, so
+   the thumbnail can still grow into it. The slot is as wide as the
+   centred photo, and the edges of its neighbours peek in. */
 .lb.free .lb-stage {
   --slot: 78vw;
   --edge: 28px; /* what shows of each neighbour */
@@ -246,15 +247,17 @@ a.yr-head:hover .yr-meta {
   content: "";
   flex: 0 0 calc((100vw - var(--slot)) / 2 - var(--gap));
 }
-.lb.free .lb-item {
-  position: relative;
-  top: auto;
+.lb-slot {
   flex: 0 0 var(--slot);
-  width: var(--slot);
   height: 80svh;
-  max-width: none;
-  max-height: none;
-  object-fit: contain;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lb.free .lb-item {
+  position: static;
+  max-width: 100%;
+  max-height: 100%;
   transform: none !important;
   opacity: 1 !important;
   transition: none;
