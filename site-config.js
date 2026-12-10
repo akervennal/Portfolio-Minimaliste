@@ -231,23 +231,23 @@ var SITE_CONFIG = {
         {
           "text": "Étudiant ingénieur, passionné de photo.",
           "photo": "images/a-propos/MEL_2152.jpg",
-          "color": "#d4d7de",
+          "color": "#a9c8e2",
           "highlight": "passionné",
-          "highlightColor": "#4f5ca5"
-        },
-        {
-          "text": "Session photo dès 120 €. 15 photos retouchées, livrées sous 7 jours.",
-          "photo": "images/R%C3%A9publique%20Czech%202026/30-MEL_6638.jpg",
-          "color": "#909ba1",
-          "highlight": "120 €",
-          "highlightColor": "#56332b"
+          "highlightColor": "#2f2d86"
         },
         {
           "text": "Basé à Nantes. Rennes, Angers, Laval et Le Mans en train.",
           "photo": "images/a-propos/11-MEL_2236.jpg",
-          "color": "#8bb3d6",
+          "color": "#11313b",
           "highlight": "Nantes",
           "highlightColor": "#fff23a"
+        },
+        {
+          "text": "Session photo dès 120 €. 15 photos retouchées, livrées sous 7 jours.",
+          "photo": "images/R%C3%A9publique%20Czech%202026/30-MEL_6638.jpg",
+          "color": "#ffffff",
+          "highlight": "120 €",
+          "highlightColor": "#7c482c"
         }
       ],
       "quoteColor": "#111111",
