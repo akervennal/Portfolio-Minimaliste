@@ -209,18 +209,6 @@
         min-height: 100svh;
         padding: 14vh var(--pad);
       }
-      .stats {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 16px;
-      }
-      .stat b {
-        display: block;
-        font-size: clamp(46px, 9vw, 150px);
-        font-weight: 500;
-        line-height: 1;
-        letter-spacing: -0.04em;
-      }
       .gear-row {
         display: grid;
         grid-template-columns: 1fr 3fr;
@@ -240,12 +228,10 @@
       .gear-title + .gear-title {
         margin-top: 4px;
       }
-      /* share of the photos taken with that lens */
-      .gear-share {
-        margin-left: 0.6em;
-        font-size: 0.55em;
-        letter-spacing: 0.06em;
-        opacity: 0.5;
+      /* "numérique", "argentique": small, after the name */
+      .gear-note {
+        margin-left: 0.8em;
+        font-weight: 400;
         white-space: nowrap;
       }
       .contact {
@@ -309,9 +295,6 @@
           gap: 40px;
           min-height: 0;
           padding: 12vh var(--pad);
-        }
-        .stats {
-          gap: 10px;
         }
         .gear-row {
           grid-template-columns: 1fr;
@@ -442,7 +425,6 @@
     <script src="site-config.js"></script>
     <script src="menu.js"></script>
     <script src="colour.js"></script>
-    <script src="photo-info.js"></script>
     <script>
       const site = window.SITE_CONFIG || {};
       const about = (site.content || {}).about || {};
@@ -517,43 +499,8 @@
         sections.push({ el: q, color: about.quoteColor });
       }
 
-      // --- figures and equipment --------------------------------------
+      // --- equipment --------------------------------------------------
       const kit = el("section", "kit");
-      const stats = el("div", "stats");
-      function stat(value, label) {
-        const s = el("div", "stat");
-        s.append(el("b", null, value), el("span", "label", label));
-        stats.appendChild(s);
-      }
-      // Counted from the albums, so these stay true by themselves.
-      const albums = Object.values(site.projects || {});
-      const photos = new Set(albums.flatMap((a) => a.photos || []));
-      if (about.since) stat(about.since, labels.since || "depuis");
-      stat(String(photos.size), labels.photos || "photos");
-      stat(String(albums.length), labels.albums || "albums");
-
-      // Share of the photos taken with each lens, from their shooting data
-      // (photo-info.js), next to the lens in the list. Only once most photos
-      // have theirs: on a handful, "100 %" would be true of the data and
-      // false of the work.
-      const STATS_FROM = 0.8; // share of the photos that need their data
-      const shotInfo = (src) => {
-        let key = src;
-        try {
-          key = decodeURIComponent(src);
-        } catch (e) {}
-        return (window.PHOTO_INFO || {})[key.replace(/^\.?\//, "").normalize("NFC")];
-      };
-      const shots = [...photos].map(shotInfo).filter(Boolean);
-      const lensShare = {}; // "18-35mm" -> share of the photos
-      if (photos.size && shots.length / photos.size >= STATS_FROM) {
-        shots.forEach((s) => {
-          const key = ((s.lens || "").match(/\d+(?:-\d+)?mm/) || [])[0];
-          if (key) lensShare[key] = (lensShare[key] || 0) + 1 / shots.length;
-        });
-      }
-      kit.appendChild(stats);
-
       const gear = el("div");
       let lastLabel = null;
       let item = null;
@@ -566,9 +513,7 @@
           lastLabel = g.label;
         }
         const title = el("div", "gear-title", g.title);
-        // Matched on the focal range in the name: "18-35mm", "50mm".
-        const share = lensShare[(g.title.match(/\d+(?:-\d+)?mm/) || [])[0]];
-        if (share) title.appendChild(el("span", "gear-share", Math.round(100 * share) + " %"));
+        if (g.note) title.appendChild(el("span", "label gear-note", g.note));
         item.appendChild(title);
       });
       kit.appendChild(gear);
