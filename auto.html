@@ -798,7 +798,9 @@
         let offset = 0;
         s.groups.forEach((group) => {
           if (group.label) sec.appendChild(el("h3", "chapter", group.label));
-          const grid = buildPhotoGrid(group.photos.map((p) => p.src), s.model, all, offset);
+          // One column's width: two on a phone, three on a computer.
+          const fulls = group.photos.map((p) => ({ w: p.w, sizes: "(max-width: 700px) calc(50vw - 18px), 33vw" }));
+          const grid = buildPhotoGrid(group.photos.map((p) => p.src), s.model, all, offset, fulls);
           grid.classList.add("organic");
           const cells = [...grid.children];
           const ratios = group.photos.map((p) => p.w / p.h);

@@ -945,6 +945,47 @@
         }
       }
 
+      // The grids of the site show small copies, kept in thumbs/ at the same
+      // place as in images/. Makes those that are missing, or older than
+      // their photo. Returns how many failed.
+      const THUMB_W = 640; // same in gallery.js
+
+      async function syncThumbs() {
+        const srcs = new Set();
+        Object.values(cfg.projects).forEach((p) => [...p.photos, p.cover].forEach((s) => s && srcs.add(s)));
+        cfg.auto.series.forEach((s) => s.groups.forEach((g) => g.photos.forEach((p) => srcs.add(p.src))));
+        let made = 0;
+        let failed = 0;
+        for (const src of srcs) {
+          if (!src.startsWith("images/")) continue;
+          try {
+            const photoFile = await (await fileAt(src)).getFile();
+            const path = src.replace(/^images\//, "thumbs/").replace(/\.\w+$/, ".jpg");
+            const old = await fileAt(path);
+            // A minute's margin: a fresh copy of the folder dates them all alike.
+            if (old && (await old.getFile()).lastModified > photoFile.lastModified - 60000) continue;
+            toast("Miniatures pour le site… " + ++made, { stay: true });
+            const bmp = await createImageBitmap(photoFile);
+            const scale = Math.min(1, THUMB_W / bmp.width);
+            const canvas = new OffscreenCanvas(Math.round(bmp.width * scale), Math.round(bmp.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+            bmp.close();
+            const blob = await canvas.convertToBlob({ type: "image/jpeg", quality: 0.8 });
+            const cut = path.lastIndexOf("/");
+            const dir = await dirAt(path.slice(0, cut), true);
+            const handle = await dir.getFileHandle(decode(path.slice(cut + 1)), { create: true });
+            const w = await handle.createWritable();
+            await w.write(blob);
+            await w.close();
+          } catch {
+            failed++;
+          }
+        }
+        return failed;
+      }
+
       async function save() {
         const [problem] = problems();
         if (problem) {
@@ -968,6 +1009,11 @@
           await syncPageHeads();
         } catch (e) {
           toast("Enregistré, mais les titres des pages n'ont pas pu être recopiés dans les fichiers HTML : " + e.message, { error: true });
+          return;
+        }
+        const failed = await syncThumbs();
+        if (failed) {
+          toast("Enregistré, mais " + failed + " miniature" + (failed > 1 ? "s n'ont" : " n'a") + " pas pu être créée" + (failed > 1 ? "s" : "") + " : le site montrera la photo entière à la place.", { error: true });
           return;
         }
         toast("Enregistré sur ton PC. Pour publier : double-clique sur « Mettre en ligne.bat » dans le dossier du site.", { stay: false });

@@ -28,9 +28,36 @@ function revealOnLoad(img) {
   img.addEventListener("load", () => img.classList.add("loaded"), { once: true });
 }
 
+// Every photo of an album or a car has a small copy in thumbs/, at the
+// same place as in images/, made by the admin when it saves.
+const THUMB_W = 640; // same in admin.html
+function thumbSrc(src) {
+  return src.replace(/^images\//, "thumbs/").replace(/\.\w+$/, ".jpg");
+}
+
+// Shows the small copy, or the photo itself if it has none yet. With
+// `full` (its width, and the size it is shown at), the browser takes the
+// photo itself on screens where the small copy would look soft.
+function setThumb(img, src, full) {
+  img.addEventListener(
+    "error",
+    () => {
+      img.removeAttribute("srcset");
+      img.src = src;
+    },
+    { once: true },
+  );
+  if (full) {
+    img.sizes = full.sizes;
+    img.srcset = thumbSrc(src) + " " + THUMB_W + "w, " + src + " " + full.w + "w";
+  }
+  img.src = thumbSrc(src);
+}
+
 // Numbered thumbnails opening the lightbox. `allPhotos`/`offset` let
 // several grids on one page (one per car) number and browse as one set.
-function buildPhotoGrid(photos, title, allPhotos = photos, offset = 0) {
+// `fulls`, if given, is setThumb's `full` for each photo.
+function buildPhotoGrid(photos, title, allPhotos = photos, offset = 0, fulls = []) {
   const grid = el("div", "grid");
   photos.forEach((src, i) => {
     const n = offset + i;
@@ -42,7 +69,7 @@ function buildPhotoGrid(photos, title, allPhotos = photos, offset = 0) {
     const thumb = el("div", "grid-thumb");
     const img = document.createElement("img");
     revealOnLoad(img);
-    img.src = src;
+    setThumb(img, src, fulls[i]);
     img.alt = title + " — photo " + (n + 1);
     img.dataset.lb = n;
     img.loading = "lazy";
@@ -237,9 +264,23 @@ function promoteLightbox() {
   const n = lbItems.length;
   lbItems.forEach((img, k) => {
     if (Math.abs(wrapOffset(k, lbIndex, n)) > LB_PRELOAD) return;
-    if (!img.dataset.src) return;
-    img.src = img.dataset.src;
+    const src = img.dataset.src;
+    if (!src) return;
     delete img.dataset.src;
+    // The small copy stands in until the photo is there. `sizes` makes it
+    // count as a large image, so it takes the very same place.
+    img.sizes = "2048px";
+    img.srcset = thumbSrc(src) + " " + THUMB_W + "w";
+    const full = new Image();
+    full.src = src;
+    img._full = full
+      .decode()
+      .catch(() => {})
+      .then(() => {
+        img.src = src;
+        img.removeAttribute("srcset");
+        img.removeAttribute("sizes");
+      });
   });
 }
 
@@ -268,7 +309,6 @@ function buildLightboxItems(photos) {
       () => {
         if (lb.classList.contains("open")) layoutLightbox();
       },
-      { once: true },
     );
     if (lbFree) {
       const slot = document.createElement("div");
@@ -384,7 +424,12 @@ function openLightbox(photos, i, thumbImg) {
 
   if (thumbImg && document.startViewTransition) {
     thumbImg.style.viewTransitionName = "lb-photo";
-    const transition = document.startViewTransition(() => {
+    const transition = document.startViewTransition(async () => {
+      // The thumbnail can only grow into a photo whose size is known.
+      await Promise.race([
+        activeImg.decode().catch(() => activeImg._full),
+        new Promise((done) => setTimeout(done, 250)),
+      ]);
       activeImg.style.viewTransitionName = "lb-photo";
       apply();
       thumbImg.style.viewTransitionName = "";

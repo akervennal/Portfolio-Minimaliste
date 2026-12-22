@@ -253,7 +253,7 @@
       }
 
       .js .loc-cover img {
-        clip-path: inset(100% 0 0 0);
+        clip-path: inset(99% 0 0 0);
         opacity: 0;
       }
       .loc-cover img.loaded {
@@ -470,7 +470,7 @@
           if (coverSrc) {
             const img = document.createElement("img");
             revealOnLoad(img);
-            img.src = resolveSrc(coverSrc);
+            setThumb(img, coverSrc);
             img.alt = title;
             img.loading = "lazy";
             img.decoding = "async";

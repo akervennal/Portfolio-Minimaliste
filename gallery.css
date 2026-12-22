@@ -104,9 +104,11 @@ a.yr-head:hover .yr-meta {
 
 /* Images wipe in bottom-to-top as they finish loading: the clip
    rectangle's top edge starts pinned to the bottom (nothing
-   visible) and eases up to 0, so the reveal grows upward. */
+   visible) and eases up to 0, so the reveal grows upward. It stops
+   short of 100%: Chrome never loads a lazy image that is clipped away
+   entirely. The opacity hides the last 1%. */
 .js .grid-thumb img {
-  clip-path: inset(100% 0 0 0);
+  clip-path: inset(99% 0 0 0);
   opacity: 0;
 }
 .grid-thumb img.loaded {
