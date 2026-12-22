@@ -955,6 +955,7 @@
       // place as in images/. Makes those that are missing, or older than
       // their photo. Returns how many failed.
       const THUMB_W = 640; // same in gallery.js
+      const PHONE_W = 1320; // same in lemans.html
 
       async function syncThumbs() {
         const srcs = new Set();
@@ -962,19 +963,24 @@
         cfg.auto.series.forEach((s) => s.groups.forEach((g) => g.photos.forEach((p) => srcs.add(p.src))));
         const lm = cfg.lemans;
         [...lm.before, ...lm.passages, ...lm.after, ...lm.cars.flatMap((c) => c.photos)].forEach((p) => srcs.add(p.src));
+        // The Le Mans page also has copies at a phone's own resolution.
+        const jobs = [...srcs].map((src) => [src, "thumbs/", THUMB_W]);
+        [lm.hero, ...lm.before, ...lm.passages, ...lm.after, ...lm.cars.flatMap((c) => [...c.photos, c.card])].forEach((p) => {
+          if (p && !jobs.some((j) => j[0] === p.src && j[1] === "mobile/")) jobs.push([p.src, "mobile/", PHONE_W]);
+        });
         let made = 0;
         let failed = 0;
-        for (const src of srcs) {
+        for (const [src, folder, width] of jobs) {
           if (!src.startsWith("images/")) continue;
           try {
             const photoFile = await (await fileAt(src)).getFile();
-            const path = src.replace(/^images\//, "thumbs/").replace(/\.\w+$/, ".jpg");
+            const path = src.replace(/^images\//, folder).replace(/\.\w+$/, ".jpg");
             const old = await fileAt(path);
             // A minute's margin: a fresh copy of the folder dates them all alike.
             if (old && (await old.getFile()).lastModified > photoFile.lastModified - 60000) continue;
             toast("Miniatures pour le site… " + ++made, { stay: true });
             const bmp = await createImageBitmap(photoFile);
-            const scale = Math.min(1, THUMB_W / bmp.width);
+            const scale = Math.min(1, width / bmp.width);
             const canvas = new OffscreenCanvas(Math.round(bmp.width * scale), Math.round(bmp.height * scale));
             const ctx = canvas.getContext("2d");
             ctx.imageSmoothingQuality = "high";
@@ -1741,6 +1747,16 @@
         if (!box) return bmp.close();
         const round = (v) => +v.toFixed(4);
         const car = { x: round((box.x + box.w / 2) / bmp.width), y: round((box.y + box.h / 2) / bmp.height), w: round(box.w / bmp.width) };
+        // Phones: a band twice as wide as tall, that the car drives through.
+        const cw = Math.min(bmp.width, bmp.height * 2, box.w * DETAIL_CARS);
+        const cx = Math.max(0, Math.min(car.x * bmp.width - cw / 2, bmp.width - cw));
+        const cy = Math.max(0, Math.min(car.y * bmp.height - cw * 0.28, bmp.height - cw / 2));
+        const closeCanvas = new OffscreenCanvas(2000, 1000);
+        const closeCtx = closeCanvas.getContext("2d");
+        closeCtx.imageSmoothingQuality = "high";
+        closeCtx.drawImage(bmp, cx, cy, cw, cw / 2, 0, 0, 2000, 1000);
+        const closeBlob = await closeCanvas.convertToBlob({ type: "image/jpeg", quality: 0.8 });
+        const closeX = round((car.x * bmp.width - cx) / cw);
         let blob = null;
         let detail = null;
         if (car.w < DETAIL_UNDER) {
@@ -1758,15 +1774,18 @@
         const [src] = await importFiles(LEMANS_FOLDER, [file]);
         if (!src) return;
         const passage = { ...(await sizeOf(src)), car };
-        if (blob) {
-          const folder = LEMANS_FOLDER + "/details";
-          const dir = await dirAt(folder, true);
-          const name = await freeName(dir, decode(src.split("/").pop()));
-          const out = await (await dir.getFileHandle(name, { create: true })).createWritable();
-          await out.write(blob);
+        const folder = LEMANS_FOLDER + "/details";
+        const dir = await dirAt(folder, true);
+        const put = async (data, name) => {
+          const free = await freeName(dir, name);
+          const out = await (await dir.getFileHandle(free, { create: true })).createWritable();
+          await out.write(data);
           await out.close();
-          passage.detail = { src: folder + "/" + encodeURIComponent(name), ...detail };
-        }
+          return folder + "/" + encodeURIComponent(free);
+        };
+        const base = decode(src.split("/").pop());
+        if (blob) passage.detail = { src: await put(blob, base), ...detail };
+        passage.close = { src: await put(closeBlob, base.replace(/\.\w+$/, "-tel.jpg")), x: closeX };
         const last = cfg.lemans.passages.at(-1) || {};
         commit(() => cfg.lemans.passages.push({ ...passage, time: last.time || "", color: last.color || "#ffffff", model: "", number: "" }));
       }

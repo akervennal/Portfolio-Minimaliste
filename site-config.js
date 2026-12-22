@@ -756,7 +756,10 @@ var SITE_CONFIG = {
     "hero": {
       "src": "images/24h-du-mans-2026/6-MEL_3648.jpg",
       "w": 2400,
-      "h": 1600
+      "h": 1600,
+      "car": {
+        "x": 0.56
+      }
     },
     "before": [
       {
@@ -811,6 +814,10 @@ var SITE_CONFIG = {
           "x": 0.246,
           "y": 0.32,
           "w": 0.4541
+        },
+        "close": {
+          "src": "images/24h-du-mans-2026/details/MEL_3490-tel.jpg",
+          "x": 0.5
         }
       },
       {
@@ -831,6 +838,10 @@ var SITE_CONFIG = {
           "x": 0.3334,
           "y": 0.4024,
           "w": 0.4151
+        },
+        "close": {
+          "src": "images/24h-du-mans-2026/details/MEL_3501-tel.jpg",
+          "x": 0.5
         }
       },
       {
@@ -851,6 +862,10 @@ var SITE_CONFIG = {
           "x": 0.3537,
           "y": 0.4197,
           "w": 0.4086
+        },
+        "close": {
+          "src": "images/24h-du-mans-2026/details/MEL_3565-tel.jpg",
+          "x": 0.5
         }
       },
       {
@@ -865,6 +880,10 @@ var SITE_CONFIG = {
           "x": 0.446,
           "y": 0.628,
           "w": 0.314
+        },
+        "close": {
+          "src": "images/24h-du-mans-2026/details/MEL_3622-tel.jpg",
+          "x": 0.5
         }
       },
       {
@@ -885,6 +904,10 @@ var SITE_CONFIG = {
           "x": 0.2867,
           "y": 0.4007,
           "w": 0.4346
+        },
+        "close": {
+          "src": "images/24h-du-mans-2026/details/MEL_3641-tel.jpg",
+          "x": 0.5
         }
       },
       {
@@ -905,6 +928,10 @@ var SITE_CONFIG = {
           "x": 0.2771,
           "y": 0.3421,
           "w": 0.5319
+        },
+        "close": {
+          "src": "images/24h-du-mans-2026/details/MEL_3654-tel.jpg",
+          "x": 0.5
         }
       },
       {
@@ -925,6 +952,10 @@ var SITE_CONFIG = {
           "x": 0.0609,
           "y": 0.2929,
           "w": 0.6422
+        },
+        "close": {
+          "src": "images/24h-du-mans-2026/details/MEL_3734-tel.jpg",
+          "x": 0.5
         }
       },
       {
@@ -939,6 +970,10 @@ var SITE_CONFIG = {
           "x": 0.465,
           "y": 0.622,
           "w": 0.324
+        },
+        "close": {
+          "src": "images/24h-du-mans-2026/details/MEL_3751-tel.jpg",
+          "x": 0.5
         }
       },
       {
@@ -953,6 +988,10 @@ var SITE_CONFIG = {
           "x": 0.376,
           "y": 0.699,
           "w": 0.4
+        },
+        "close": {
+          "src": "images/24h-du-mans-2026/details/MEL_3867-tel.jpg",
+          "x": 0.392
         }
       },
       {
@@ -967,6 +1006,10 @@ var SITE_CONFIG = {
           "x": 0.374,
           "y": 0.568,
           "w": 0.386
+        },
+        "close": {
+          "src": "images/24h-du-mans-2026/details/MEL_3884-tel.jpg",
+          "x": 0.404
         }
       },
       {
@@ -981,6 +1024,10 @@ var SITE_CONFIG = {
           "x": 0.496,
           "y": 0.604,
           "w": 0.397
+        },
+        "close": {
+          "src": "images/24h-du-mans-2026/details/MEL_3934-tel.jpg",
+          "x": 0.5
         }
       },
       {
@@ -995,6 +1042,10 @@ var SITE_CONFIG = {
           "x": 0.469,
           "y": 0.6,
           "w": 0.397
+        },
+        "close": {
+          "src": "images/24h-du-mans-2026/details/MEL_3956-tel.jpg",
+          "x": 0.492
         }
       }
     ],
