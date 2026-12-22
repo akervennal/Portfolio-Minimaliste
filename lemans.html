@@ -255,51 +255,94 @@
       }
 
       /* ============================================================
-         PASSAGES — each photo comes in close on its car, filling the
-         screen, then draws back with the scroll until it shows whole
+         PASSAGES — the car close up, in a band across the screen that it
+         drives through with the scroll; under it the whole photo, which
+         fits the screen. --u is a hundredth of the band's width.
          ============================================================ */
-      .pass {
-        height: 180svh;
+      .passages {
+        display: flex;
+        flex-direction: column;
+        gap: 22svh;
       }
-      .stage {
-        position: sticky;
-        top: 0;
-        height: 100svh;
-        overflow: hidden;
+      .duo {
+        --u: 1vw;
+        --wide: min(100vw - 2 * var(--gap), 88svh * var(--r));
+        display: flex;
+        flex-direction: column;
+        gap: var(--gap);
       }
-      .zoom {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: min(100vw, calc(84svh * var(--r)));
-        transform-origin: 0 0;
-        will-change: transform;
-      }
-      .zoom .shot {
-        position: relative;
-        width: 100%;
+      .duo .shot {
+        width: var(--wide);
         aspect-ratio: var(--r);
-      }
-      /* the car again, from the original, to stay sharp up close */
-      .zoom .shot .detail {
-        position: absolute;
-        height: auto;
+        margin: 0 auto;
       }
       /* on the right: the clock is on the left */
-      .pass-name {
-        position: absolute;
+      .duo-name {
         display: flex;
-        gap: 0.9em;
-        font-size: 20px;
+        justify-content: flex-end;
+        gap: 0.4em;
+        width: var(--wide);
+        margin: 0 auto;
+        font-size: 24px;
         font-weight: 500;
-        line-height: 1.3;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
         font-variant-numeric: tabular-nums;
-        white-space: nowrap;
+      }
+      .duo-name span + span {
+        opacity: 0.55;
+      }
+      .duo-name:empty {
+        display: none;
+      }
+      .panel .duo + .duo,
+      .panel .duo + .pair {
+        margin-top: 12svh;
+      }
+
+      /* A frame that pans across an image wider than itself. clip, not
+         hidden: hidden would make the frame its own scroller, and the pan
+         is timed on the page's. */
+      .pan,
+      .shot.full.pan {
+        position: relative;
+        display: block;
+        width: 100%;
+        height: calc(100 * var(--u) * var(--tall));
+        aspect-ratio: auto;
+        overflow: hidden;
+        overflow: clip;
+        view-timeline: --pan block;
+      }
+      .shot.pan img,
+      .pan img {
+        position: absolute;
+        top: calc(var(--top) * var(--u));
+        left: 0;
+        width: calc(var(--w) * var(--u));
+        height: auto;
+        max-width: none;
+        aspect-ratio: var(--wide);
+        object-fit: cover;
+        transform: translate3d(calc((var(--from) + var(--to)) / 2 * var(--u)), 0, 0);
+      }
+      @supports (animation-timeline: view()) {
+        .pan img {
+          animation: pan linear both;
+          animation-timeline: --pan;
+        }
+      }
+      @keyframes pan {
+        from {
+          transform: translate3d(calc(var(--from) * var(--u)), 0, 0);
+        }
+        to {
+          transform: translate3d(calc(var(--to) * var(--u)), 0, 0);
+        }
       }
 
       /* ============================================================
-         CARS — a grid, each photo close on its car; pointed at, it draws
-         back to the whole photo
+         CARS — a grid, each photo whole
          ============================================================ */
       .cars {
         display: grid;
@@ -326,14 +369,6 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
-        transform-origin: 0 0;
-        transform: var(--close);
-        transition: transform 0.9s var(--ease);
-      }
-      @media (hover: hover) {
-        .card:hover .card-photo img {
-          transform: none;
-        }
       }
       .card-name {
         display: flex;
@@ -483,15 +518,14 @@
       }
 
       /* ============================================================
-         PHONE — built for a tall screen. A wide photo either shows whole,
-         or fills a tall frame that pans across it with the scroll (.pan).
-         Each passage is both at once: the car close up, driving through,
-         and the whole photo under it.
+         PHONE — built for a tall screen: photos from edge to edge, the
+         largest in tall frames that pan across them (.pan).
          ============================================================ */
       @media (max-width: 700px) {
         :root {
           --gap: 6px;
           --edge: 20px;
+          --u: 1vw;
         }
         .hdr {
           padding: 20px 20px;
@@ -510,7 +544,7 @@
           max-width: none;
           aspect-ratio: 1.5;
           transform: translate3d(var(--to), 0, 0);
-          animation: pan 2.6s var(--ease) backwards;
+          animation: arrive 2.6s var(--ease) backwards;
         }
         .hero h1 {
           bottom: 26px;
@@ -535,65 +569,15 @@
           width: 100%;
         }
 
-        /* clip, not hidden: hidden would make the frame its own scroller,
-           and the pan is timed on the page's */
-        .pan,
-        .shot.full.pan {
-          position: relative;
-          display: block;
-          width: 100%;
-          height: calc(100vw * var(--tall));
-          aspect-ratio: auto;
-          overflow: hidden;
-          overflow: clip;
-          view-timeline: --pan block;
-        }
-        .shot.pan img,
-        .pan img {
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: auto;
-          height: 100%;
-          max-width: none;
-          aspect-ratio: var(--wide);
-          object-fit: cover;
-          transform: translate3d(var(--mid), 0, 0);
-        }
-        @supports (animation-timeline: view()) {
-          .pan img {
-            animation: pan linear both;
-            animation-timeline: --pan;
-          }
-        }
-
         .passages {
-          display: flex;
-          flex-direction: column;
           gap: 12svh;
         }
         .duo {
-          display: flex;
-          flex-direction: column;
-          gap: var(--gap);
-        }
-        .duo .shot {
-          width: 100%;
-          aspect-ratio: var(--r);
+          --wide: 100%;
         }
         .duo-name {
-          display: flex;
-          gap: 0.4em;
+          justify-content: flex-start;
           padding: 6px var(--edge) 0;
-          font-size: 24px;
-          font-weight: 500;
-          letter-spacing: -0.02em;
-          line-height: 1.2;
-          font-variant-numeric: tabular-nums;
-        }
-
-        .duo-name span + span {
-          opacity: 0.55;
         }
 
         .night {
@@ -625,11 +609,7 @@
           font-size: 14px;
         }
         .card-photo {
-          aspect-ratio: 1;
           margin-bottom: 6px;
-        }
-        .card-photo img {
-          transform: var(--close-tel, var(--close));
         }
         .card-name {
           flex-wrap: nowrap;
@@ -651,9 +631,6 @@
         .panel .duo + .pair {
           margin-top: 40px;
         }
-        .panel .duo-name:empty {
-          display: none;
-        }
         .to-grid {
           padding: 20px var(--edge) 30px;
           font-size: 40px;
@@ -665,7 +642,7 @@
           font-size: 17px;
         }
       }
-      @keyframes pan {
+      @keyframes arrive {
         from {
           transform: translate3d(var(--from), 0, 0);
         }
@@ -690,12 +667,8 @@
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .panel,
-        .card-photo img {
+        .panel {
           transition: none;
-        }
-        .pass {
-          height: 100svh;
         }
         .hero h1 span,
         .hero img,
@@ -822,18 +795,17 @@
         return src.replace(/^images\//, "mobile/").replace(/\.\w+$/, ".jpg");
       }
 
-      // Phone: a tall frame that pans across a wide image with the scroll,
-      // from one position to another, in hundredths of the screen's width.
-      // Safari 26 runs it by itself; before that, movePans() does.
+      // A frame that pans across an image wider than itself, with the scroll.
+      // Lengths are hundredths of the frame's width: tall, its height (as a
+      // part of 1); w, the image's width; top, its shift up; from and to,
+      // where it starts and ends. Recent browsers run it by themselves;
+      // for the others there is movePans().
       const TIMELINE = window.CSS && CSS.supports("animation-timeline: view()");
       let pans = [];
-      function makePan(frame, img, { tall, wide, from, to }) {
+      function makePan(frame, img, { tall, wide, w, top, from, to }) {
         frame.classList.add("pan");
         frame.style.setProperty("--tall", tall);
-        frame.style.setProperty("--wide", wide);
-        img.style.setProperty("--from", from + "vw");
-        img.style.setProperty("--to", to + "vw");
-        img.style.setProperty("--mid", (from + to) / 2 + "vw");
+        Object.entries({ wide, w, top, from, to }).forEach(([k, v]) => img.style.setProperty("--" + k, v));
         if (!TIMELINE) pans.push({ frame, img, from, to });
       }
       function movePans() {
@@ -843,7 +815,7 @@
           .filter(([, r]) => r.height && r.bottom > -60 && r.top < vh + 60);
         seen.forEach(([pan, r]) => {
           const p = clamp01((vh - r.top) / (vh + r.height));
-          pan.img.style.transform = "translate3d(" + (pan.from + (pan.to - pan.from) * p) + "vw,0,0)";
+          pan.img.style.transform = "translate3d(calc(" + (pan.from + (pan.to - pan.from) * p) + " * var(--u)),0,0)";
         });
       }
 
@@ -862,7 +834,8 @@
           img.srcset = phoneSrc(photo.src) + " " + PHONE_W + "w, " + photo.src + " " + photo.w + "w";
           img.src = photo.src;
           // Edge to edge: nothing of the photo is left out.
-          if (photo.full) makePan(btn, img, { tall: 1.25, wide: photo.w / photo.h, from: 0, to: 100 - (125 * photo.w) / photo.h });
+          const w = (125 * photo.w) / photo.h;
+          if (photo.full) makePan(btn, img, { tall: 1.25, wide: photo.w / photo.h, w, top: 0, from: 0, to: 100 - w });
         }
         btn.appendChild(img);
         const i = set.push({ src: photo.src, img }) - 1;
@@ -951,10 +924,10 @@
       }
 
       // --- passages -----------------------------------------------------------
-      let passes = [];
-      const CLOSE_TALL = 1.12; // the close-up's height, for a width of 1
-      function duoOf(p, set, named) {
+      const CLOSE = phone.matches ? { tall: 1.12, w: 224, run: 55 } : { tall: 0.385, w: 133, run: 16.5 }; // see makePan
+      function passOf(p, set, named) {
         const box = el("div", "duo");
+        box.style.setProperty("--r", p.w / p.h);
         const alt = [p.model, p.number && "n° " + p.number].filter(Boolean).join(" ");
         const whole = shot({ ...p, full: false }, set, alt, "100vw");
         const i = set.length - 1;
@@ -971,41 +944,18 @@
         frame.appendChild(img);
         // The car drives to the left: in from the right, centred halfway.
         const wide = p.close ? 2 : p.w / p.h;
-        const width = CLOSE_TALL * wide * 100;
-        const mid = 50 - (p.close ? p.close.x : (p.car || { x: 0.5 }).x) * width;
-        const inside = (v) => Math.min(0, Math.max(100 - width, v));
-        makePan(frame, img, { tall: CLOSE_TALL, wide, from: inside(mid + 55), to: inside(mid - 55) });
+        const spot = p.close ? { x: p.close.x, y: 0.56 } : p.car || { x: 0.5, y: 0.5 };
+        const { tall, run } = CLOSE;
+        const w = Math.max(CLOSE.w, tall * wide * 100);
+        const high = w / wide;
+        const within = (at, size, room) => Math.min(0, Math.max(room - size, at));
+        const top = within(tall * 50 - spot.y * high, high, tall * 100);
+        const mid = 50 - spot.x * w;
+        makePan(frame, img, { tall, wide, w, top, from: within(mid + run, w, 100), to: within(mid - run, w, 100) });
         frame.addEventListener("click", () => openSet(set, i));
         const name = el("div", "duo-name");
         if (named) name.append(el("span", "", p.model || ""), el("span", "", p.number || ""));
         box.append(frame, whole, name);
-        return box;
-      }
-      function passOf(p, set, named) {
-        if (phone.matches) return duoOf(p, set, named);
-        const box = el("div", "pass");
-        const stage = el("div", "stage");
-        const zoom = el("div", "zoom");
-        zoom.style.setProperty("--r", p.w / p.h);
-        const btn = shot(p, set, [p.model, p.number && "n° " + p.number].filter(Boolean).join(" "), "100vw");
-        if (p.detail) {
-          const img = el("img", "detail");
-          img.alt = "";
-          img.loading = "lazy";
-          img.decoding = "async";
-          img.style.left = p.detail.x * 100 + "%";
-          img.style.top = p.detail.y * 100 + "%";
-          img.style.width = p.detail.w * 100 + "%";
-          img.addEventListener("load", () => img.classList.add("loaded"));
-          img.src = p.detail.src;
-          btn.appendChild(img);
-        }
-        zoom.appendChild(btn);
-        const name = el("div", "pass-name");
-        name.append(el("span", "", p.model || ""), el("span", "", p.number || ""));
-        stage.append(zoom, name);
-        box.appendChild(stage);
-        passes.push({ box, zoom, name, car: p.car || { x: 0.5, y: 0.6, w: 0.35 } });
         return box;
       }
       if (passages.length) {
@@ -1025,7 +975,6 @@
       // --- cars -------------------------------------------------------------------
       // Each has its address (lemans.html#bmw-m-hybrid-v8), to send a team
       // straight to its own.
-      const CARD_CAR = 0.8; // width of the car, as part of its card's
       const cars = (page.cars || [])
         .filter((c) => !c.hidden && c.photos.length)
         .map((c) => ({ ...c, id: slug(c.model) }));
@@ -1034,29 +983,14 @@
         const btn = el("button", "card");
         btn.type = "button";
         const known = car.photos.map((p) => passages.find((b) => b.src === p.src && b.car)).find(Boolean);
-        const at = car.card || (known && { src: known.src, ...known.car });
+        const src = (car.card || known || car.photos[0]).src;
         const box = el("span", "card-photo");
         const img = el("img");
         img.alt = "";
         img.loading = "lazy";
         img.decoding = "async";
-        const cardSrc = at ? at.src : car.photos[0].src;
-        if (phone.matches) {
-          img.srcset = phoneSrc(cardSrc) + " " + PHONE_W + "w, " + cardSrc + " 2400w";
-          img.sizes = "100vw";
-        }
-        img.src = cardSrc;
-        if (at) {
-          // Scaled around the car, never past the photo's edges.
-          const k = Math.max(1, CARD_CAR / at.w);
-          const shift = (spot) => Math.min(0, Math.max(1 - k, 0.5 - spot * k)) * 100;
-          // Square on a phone: the photo is cut to its middle two thirds.
-          const spot = 0.5 + (at.x - 0.5) * 1.5;
-          const kTel = Math.max(1, 0.92 / (at.w * 1.5));
-          const shiftTel = (s) => Math.min(0, Math.max(1 - kTel, 0.5 - s * kTel)) * 100;
-          img.style.setProperty("--close-tel", "translate(" + shiftTel(spot) + "%," + shiftTel(at.y) + "%) scale(" + kTel + ")");
-          img.style.setProperty("--close", "translate(" + shift(at.x) + "%," + shift(at.y) + "%) scale(" + k + ")");
-        }
+        const { w } = car.photos.find((p) => p.src === src) || known || car.photos[0];
+        setThumb(img, src, { w, sizes: "(max-width: 700px) 50vw, (max-width: 1100px) 33vw, 20vw" });
         box.appendChild(img);
         const name = el("span", "card-name");
         name.append(el("span", "", car.model), el("span", "", car.numbers || ""));
@@ -1110,7 +1044,6 @@
       function emptyPanel() {
         clearTimeout(emptying);
         media = media.filter((img) => !panelIn.contains(img));
-        passes = passes.filter((pass) => !panelIn.contains(pass.box));
         pans = pans.filter((pan) => !panelIn.contains(pan.frame));
         panelIn.replaceChildren();
       }
@@ -1204,7 +1137,7 @@
           // the page and the panel each look at their own photos
           if (panel.contains(img) !== !!openCar) continue;
           const b = img.getBoundingClientRect();
-          const stage = img.closest(".stage, .pan, .hero, .card-photo");
+          const stage = img.closest(".pan, .hero");
           if (stage) {
             const s = stage.getBoundingClientRect();
             if (y < s.top || y >= s.bottom || x < s.left || x >= s.right) continue;
@@ -1293,8 +1226,7 @@
             nightClock.lastChild.textContent = text.slice(3);
           }
         }
-        if (!TIMELINE && !reduceMotion.matches) movePans();
-        placePasses(); // before looking at what is under the header
+        if (!TIMELINE && !reduceMotion.matches) movePans(); // before looking at what is under the header
 
         // The small clock gives way to the big one.
         const line = y + vh - 36;
@@ -1308,58 +1240,9 @@
         hdr.classList.toggle("on-dark", overDark(phone.matches ? 60 : 100, top, dark));
       }
 
-      function placePasses() {
-        passes.forEach((pass) => {
-          if (reduceMotion.matches) {
-            placePass(pass, 1, 0);
-            return;
-          }
-          const r = pass.box.getBoundingClientRect();
-          if (!r.height || r.bottom < -vh * 0.5 || r.top > vh * 1.5) return;
-          placePass(pass, clamp01(1 - r.top / vh), closeness(clamp01(-r.top / (r.height - vh))));
-        });
-      }
-
       function clamp01(v) {
         return Math.min(1, Math.max(0, v));
       }
-      // 1 close on the car, 0 the whole photo: holds at both ends.
-      function closeness(p) {
-        const t = clamp01((p - 0.08) / 0.72);
-        return 1 - t * t * (3 - 2 * t);
-      }
-
-      const CAR_PC = 0.56; // width of the car up close, as part of the screen's
-      const CAR_PHONE = 0.86;
-      const MAX_ZOOM = 3.4;
-
-      // entered: 0 as the screen starts to show, 1 once it fills it. The car
-      // drives in from the right meanwhile.
-      function placePass({ box, zoom, name, car }, entered, close) {
-        const W = box.clientWidth;
-        const w = zoom.offsetWidth;
-        const h = zoom.offsetHeight;
-        // Up close, the photo fills the screen; not on a phone held upright,
-        // where that would leave only a piece of the car.
-        const fill = phone.matches ? 1 : Math.max(W / w, vh / h);
-        const most = Math.max(fill, Math.min(MAX_ZOOM, ((phone.matches ? CAR_PHONE : CAR_PC) * W) / (car.w * w)));
-        const scale = Math.pow(most, close);
-        // Where the photo goes, along one side: its car at `at`, with no
-        // edge showing if it is large enough, centred otherwise.
-        const place = (size, room, spot, at) =>
-          size <= room ? (room - size) / 2 : Math.min(0, Math.max(room - size, at - spot * size));
-        const nearX = place(w * most, W, car.x, W * (0.5 + 0.22 * (1 - entered)));
-        const nearY = place(h * most, vh, car.y, vh * 0.54);
-        const farX = (W - w) / 2;
-        const farY = (vh - h) / 2;
-        const k = most > 1 ? (scale - 1) / (most - 1) : 0;
-        zoom.style.transform =
-          "translate3d(" + (farX + (nearX - farX) * k) + "px," + (farY + (nearY - farY) * k) + "px,0) scale(" + scale + ")";
-        name.style.right = Math.max(farX, phone.matches ? 20 : 0) + "px";
-        name.style.top = farY + h + 10 + "px";
-        name.style.opacity = clamp01(1 - close * 6);
-      }
-
       function request() {
         if (queued) return;
         queued = true;
