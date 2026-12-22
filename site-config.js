@@ -11,6 +11,10 @@ var SITE_CONFIG = {
         "label": "automobile"
       },
       {
+        "href": "lemans.html",
+        "label": "le mans"
+      },
+      {
         "href": "about.html",
         "label": "about"
       }
@@ -31,6 +35,10 @@ var SITE_CONFIG = {
       "about": {
         "title": "Armel Kervennal — à propos",
         "description": "À propos d'Armel Kervennal, photographe basé à Nantes."
+      },
+      "lemans": {
+        "title": "Armel Kervennal — 24 Heures du Mans",
+        "description": "Les 24 Heures du Mans 2026 photographiées par Armel Kervennal."
       }
     },
     "labels": {
@@ -280,7 +288,8 @@ var SITE_CONFIG = {
               }
             ]
           }
-        ]
+        ],
+        "hidden": true
       },
       {
         "model": "Aston Martin Valkyrie",
@@ -297,7 +306,8 @@ var SITE_CONFIG = {
             ]
           }
         ],
-        "cover": "images/automobile/MEL_3995.jpg"
+        "cover": "images/automobile/MEL_3995.jpg",
+        "hidden": true
       },
       {
         "model": "BMW M Hybrid V8",
@@ -332,7 +342,8 @@ var SITE_CONFIG = {
               }
             ]
           }
-        ]
+        ],
+        "hidden": true
       },
       {
         "model": "BMW Série 1",
@@ -383,7 +394,8 @@ var SITE_CONFIG = {
               }
             ]
           }
-        ]
+        ],
+        "hidden": true
       },
       {
         "model": "Ferrari 499P",
@@ -413,7 +425,8 @@ var SITE_CONFIG = {
               }
             ]
           }
-        ]
+        ],
+        "hidden": true
       },
       {
         "model": "Genesis GMR-001",
@@ -439,7 +452,8 @@ var SITE_CONFIG = {
             ]
           }
         ],
-        "cover": "images/automobile/MEL_3552.jpg"
+        "cover": "images/automobile/MEL_3552.jpg",
+        "hidden": true
       },
       {
         "model": "Mazda RX-8",
@@ -635,7 +649,8 @@ var SITE_CONFIG = {
               }
             ]
           }
-        ]
+        ],
+        "hidden": true
       },
       {
         "model": "Porsche 911 GT3 R",
@@ -651,7 +666,8 @@ var SITE_CONFIG = {
             ]
           }
         ],
-        "cover": "images/24h-du-mans-2026/5-MEL_3624.jpg"
+        "cover": "images/24h-du-mans-2026/5-MEL_3624.jpg",
+        "hidden": true
       },
       {
         "model": "Porsche 911 Targa",
@@ -703,7 +719,8 @@ var SITE_CONFIG = {
               }
             ]
           }
-        ]
+        ],
+        "hidden": true
       },
       {
         "model": "Toyota GR010 Hybrid",
@@ -729,7 +746,512 @@ var SITE_CONFIG = {
             ]
           }
         ],
-        "cover": "images/automobile/MEL_3767.jpg"
+        "cover": "images/automobile/MEL_3767.jpg",
+        "hidden": true
+      }
+    ]
+  },
+  "lemans": {
+    "title": "Le Mans",
+    "hero": {
+      "src": "images/24h-du-mans-2026/6-MEL_3648.jpg",
+      "w": 2400,
+      "h": 1600
+    },
+    "before": [
+      {
+        "src": "images/24h-du-mans-2026/8-MEL_3330.jpg",
+        "w": 2400,
+        "h": 1600,
+        "time": "16:19",
+        "color": "#4a4534",
+        "full": true
+      },
+      {
+        "src": "images/24h-du-mans-2026/9-MEL_3318.jpg",
+        "w": 2400,
+        "h": 1600,
+        "time": "16:19",
+        "color": "#3f3b2e",
+        "full": true
+      },
+      {
+        "src": "images/24h-du-mans-2026/6-MEL_3381.jpg",
+        "w": 2400,
+        "h": 1600,
+        "time": "22:27",
+        "color": "#284c68"
+      },
+      {
+        "src": "images/24h-du-mans-2026/MEL_3393.jpg",
+        "w": 2400,
+        "h": 1600,
+        "time": "22:31",
+        "color": "#1f3d57",
+        "full": true
+      }
+    ],
+    "nightColor": "#0b1018",
+    "passages": [
+      {
+        "src": "images/24h-du-mans-2026/MEL_3490.jpg",
+        "w": 2400,
+        "h": 1600,
+        "time": "05:21",
+        "color": "#2a2233",
+        "model": "Alpine A424",
+        "number": "35",
+        "car": {
+          "x": 0.473,
+          "y": 0.547,
+          "w": 0.189
+        },
+        "detail": {
+          "src": "images/24h-du-mans-2026/details/MEL_3490.jpg",
+          "x": 0.246,
+          "y": 0.32,
+          "w": 0.4541
+        }
+      },
+      {
+        "src": "images/24h-du-mans-2026/MEL_3501.jpg",
+        "w": 2400,
+        "h": 1600,
+        "time": "05:22",
+        "color": "#4a3440",
+        "model": "Peugeot 9X8",
+        "number": "94",
+        "car": {
+          "x": 0.541,
+          "y": 0.61,
+          "w": 0.173
+        },
+        "detail": {
+          "src": "images/24h-du-mans-2026/details/MEL_3501.jpg",
+          "x": 0.3334,
+          "y": 0.4024,
+          "w": 0.4151
+        }
+      },
+      {
+        "src": "images/24h-du-mans-2026/MEL_3565.jpg",
+        "w": 2400,
+        "h": 1600,
+        "time": "05:26",
+        "color": "#7a5560",
+        "model": "Aston Martin Vantage",
+        "number": "27",
+        "car": {
+          "x": 0.558,
+          "y": 0.624,
+          "w": 0.17
+        },
+        "detail": {
+          "src": "images/24h-du-mans-2026/details/MEL_3565.jpg",
+          "x": 0.3537,
+          "y": 0.4197,
+          "w": 0.4086
+        }
+      },
+      {
+        "src": "images/24h-du-mans-2026/MEL_3622.jpg",
+        "w": 2400,
+        "h": 1600,
+        "time": "05:27",
+        "color": "#a87f84",
+        "model": "Porsche 911 GT3 R",
+        "number": "92",
+        "car": {
+          "x": 0.446,
+          "y": 0.628,
+          "w": 0.314
+        }
+      },
+      {
+        "src": "images/24h-du-mans-2026/MEL_3641.jpg",
+        "w": 2400,
+        "h": 1600,
+        "time": "05:27",
+        "color": "#b99aa6",
+        "model": "Peugeot 9X8",
+        "number": "93",
+        "car": {
+          "x": 0.504,
+          "y": 0.618,
+          "w": 0.181
+        },
+        "detail": {
+          "src": "images/24h-du-mans-2026/details/MEL_3641.jpg",
+          "x": 0.2867,
+          "y": 0.4007,
+          "w": 0.4346
+        }
+      },
+      {
+        "src": "images/24h-du-mans-2026/MEL_3654.jpg",
+        "w": 2400,
+        "h": 1600,
+        "time": "05:28",
+        "color": "#a895ad",
+        "model": "Mercedes-AMG GT3",
+        "number": "62",
+        "car": {
+          "x": 0.543,
+          "y": 0.608,
+          "w": 0.222
+        },
+        "detail": {
+          "src": "images/24h-du-mans-2026/details/MEL_3654.jpg",
+          "x": 0.2771,
+          "y": 0.3421,
+          "w": 0.5319
+        }
+      },
+      {
+        "src": "images/24h-du-mans-2026/3-MEL_3734.jpg",
+        "w": 2400,
+        "h": 1600,
+        "time": "05:33",
+        "color": "#9a97b0",
+        "model": "Genesis GMR-001",
+        "number": "19",
+        "car": {
+          "x": 0.382,
+          "y": 0.614,
+          "w": 0.268
+        },
+        "detail": {
+          "src": "images/24h-du-mans-2026/details/MEL_3734.jpg",
+          "x": 0.0609,
+          "y": 0.2929,
+          "w": 0.6422
+        }
+      },
+      {
+        "src": "images/24h-du-mans-2026/5-MEL_3751.jpg",
+        "w": 2400,
+        "h": 1600,
+        "time": "05:33",
+        "color": "#a3a2b8",
+        "model": "BMW M Hybrid V8",
+        "number": "20",
+        "car": {
+          "x": 0.465,
+          "y": 0.622,
+          "w": 0.324
+        }
+      },
+      {
+        "src": "images/24h-du-mans-2026/MEL_3867.jpg",
+        "w": 2400,
+        "h": 1600,
+        "time": "05:37",
+        "color": "#c3c1cc",
+        "model": "Toyota TR010 Hybrid",
+        "number": "8",
+        "car": {
+          "x": 0.376,
+          "y": 0.699,
+          "w": 0.4
+        }
+      },
+      {
+        "src": "images/24h-du-mans-2026/MEL_3884.jpg",
+        "w": 2400,
+        "h": 1600,
+        "time": "05:38",
+        "color": "#cfc8c6",
+        "model": "Ferrari 499P",
+        "number": "50",
+        "car": {
+          "x": 0.374,
+          "y": 0.568,
+          "w": 0.386
+        }
+      },
+      {
+        "src": "images/24h-du-mans-2026/3-MEL_3934.jpg",
+        "w": 2400,
+        "h": 1600,
+        "time": "05:40",
+        "color": "#dccfc3",
+        "model": "Alpine A424",
+        "number": "36",
+        "car": {
+          "x": 0.496,
+          "y": 0.604,
+          "w": 0.397
+        }
+      },
+      {
+        "src": "images/24h-du-mans-2026/2-MEL_3956.jpg",
+        "w": 2400,
+        "h": 1600,
+        "time": "05:40",
+        "color": "#e8d5c0",
+        "model": "BMW M Hybrid V8",
+        "number": "15",
+        "car": {
+          "x": 0.469,
+          "y": 0.6,
+          "w": 0.397
+        }
+      }
+    ],
+    "after": [
+      {
+        "src": "images/24h-du-mans-2026/MEL_4020.jpg",
+        "w": 2400,
+        "h": 1600,
+        "time": "06:01",
+        "color": "#f3cfa8",
+        "full": true
+      },
+      {
+        "src": "images/24h-du-mans-2026/MEL_4027.jpg",
+        "w": 2400,
+        "h": 1600,
+        "time": "06:06",
+        "color": "#efc5a4"
+      },
+      {
+        "src": "images/24h-du-mans-2026/1-MEL_4050.jpg",
+        "w": 2400,
+        "h": 1600,
+        "time": "06:12",
+        "color": "#dcd8cf",
+        "full": true
+      },
+      {
+        "src": "images/24h-du-mans-2026/MEL_4068.jpg",
+        "w": 2400,
+        "h": 1600,
+        "time": "07:53",
+        "color": "#c9d6e4"
+      },
+      {
+        "src": "images/24h-du-mans-2026/1-MEL_4073.jpg",
+        "w": 2400,
+        "h": 1600,
+        "time": "07:55",
+        "color": "#d6e0ea"
+      },
+      {
+        "src": "images/24h-du-mans-2026/MEL_4080.jpg",
+        "w": 2400,
+        "h": 1600,
+        "time": "08:05",
+        "color": "#e9eff5",
+        "full": true
+      }
+    ],
+    "cars": [
+      {
+        "model": "Alpine A424",
+        "numbers": "35 36",
+        "color": "#1f62c4",
+        "photos": [
+          {
+            "src": "images/24h-du-mans-2026/3-MEL_3934.jpg",
+            "w": 2400,
+            "h": 1600
+          },
+          {
+            "src": "images/24h-du-mans-2026/MEL_3490.jpg",
+            "w": 2400,
+            "h": 1600
+          }
+        ]
+      },
+      {
+        "model": "Aston Martin Vantage",
+        "numbers": "27",
+        "color": "#1b3f7a",
+        "photos": [
+          {
+            "src": "images/24h-du-mans-2026/MEL_3565.jpg",
+            "w": 2400,
+            "h": 1600
+          }
+        ]
+      },
+      {
+        "model": "BMW M Hybrid V8",
+        "numbers": "15 20",
+        "color": "#f1c232",
+        "photos": [
+          {
+            "src": "images/24h-du-mans-2026/9-MEL_3318.jpg",
+            "w": 2400,
+            "h": 1600
+          },
+          {
+            "src": "images/24h-du-mans-2026/2-MEL_3956.jpg",
+            "w": 2400,
+            "h": 1600
+          },
+          {
+            "src": "images/24h-du-mans-2026/MEL_3950.jpg",
+            "w": 2400,
+            "h": 1600
+          },
+          {
+            "src": "images/24h-du-mans-2026/MEL_3857.jpg",
+            "w": 2400,
+            "h": 1600
+          },
+          {
+            "src": "images/24h-du-mans-2026/5-MEL_3751.jpg",
+            "w": 2400,
+            "h": 1600
+          },
+          {
+            "src": "images/24h-du-mans-2026/MEL_3760.jpg",
+            "w": 2400,
+            "h": 1600
+          },
+          {
+            "src": "images/24h-du-mans-2026/MEL_3948.jpg",
+            "w": 2400,
+            "h": 1600
+          },
+          {
+            "src": "images/24h-du-mans-2026/MEL_3750.jpg",
+            "w": 2400,
+            "h": 1600
+          }
+        ]
+      },
+      {
+        "model": "Ferrari 499P",
+        "numbers": "50 51",
+        "color": "#c3161c",
+        "photos": [
+          {
+            "src": "images/24h-du-mans-2026/MEL_3884.jpg",
+            "w": 2400,
+            "h": 1600
+          },
+          {
+            "src": "images/24h-du-mans-2026/10-MEL_3236.jpg",
+            "w": 2400,
+            "h": 1600
+          }
+        ]
+      },
+      {
+        "model": "Genesis GMR-001",
+        "numbers": "19",
+        "color": "#f36c12",
+        "photos": [
+          {
+            "src": "images/24h-du-mans-2026/3-MEL_3734.jpg",
+            "w": 2400,
+            "h": 1600
+          },
+          {
+            "src": "images/24h-du-mans-2026/MEL_3552.jpg",
+            "w": 2400,
+            "h": 1600
+          }
+        ]
+      },
+      {
+        "model": "Mercedes-AMG GT3",
+        "numbers": "62",
+        "color": "#7a1f3f",
+        "photos": [
+          {
+            "src": "images/24h-du-mans-2026/MEL_3654.jpg",
+            "w": 2400,
+            "h": 1600
+          }
+        ]
+      },
+      {
+        "model": "Oreca 07",
+        "numbers": "3",
+        "color": "#d9502e",
+        "photos": [
+          {
+            "src": "images/24h-du-mans-2026/MEL_3622.jpg",
+            "w": 2400,
+            "h": 1600
+          }
+        ],
+        "card": {
+          "src": "images/24h-du-mans-2026/MEL_3622.jpg",
+          "x": 0.378,
+          "y": 0.62,
+          "w": 0.2
+        }
+      },
+      {
+        "model": "Peugeot 9X8",
+        "numbers": "93 94",
+        "color": "#34373c",
+        "photos": [
+          {
+            "src": "images/24h-du-mans-2026/8-MEL_3330.jpg",
+            "w": 2400,
+            "h": 1600
+          },
+          {
+            "src": "images/24h-du-mans-2026/MEL_3641.jpg",
+            "w": 2400,
+            "h": 1600
+          },
+          {
+            "src": "images/24h-du-mans-2026/MEL_3501.jpg",
+            "w": 2400,
+            "h": 1600
+          },
+          {
+            "src": "images/24h-du-mans-2026/6-MEL_3648.jpg",
+            "w": 2400,
+            "h": 1600
+          }
+        ]
+      },
+      {
+        "model": "Porsche 911 GT3 R",
+        "numbers": "92",
+        "color": "#f0cdb4",
+        "photos": [
+          {
+            "src": "images/24h-du-mans-2026/5-MEL_3624.jpg",
+            "w": 2400,
+            "h": 1600
+          },
+          {
+            "src": "images/24h-du-mans-2026/MEL_3622.jpg",
+            "w": 2400,
+            "h": 1600
+          }
+        ],
+        "card": {
+          "src": "images/24h-du-mans-2026/MEL_3622.jpg",
+          "x": 0.493,
+          "y": 0.635,
+          "w": 0.21
+        }
+      },
+      {
+        "model": "Toyota TR010 Hybrid",
+        "numbers": "8",
+        "color": "#a42b4d",
+        "photos": [
+          {
+            "src": "images/24h-du-mans-2026/MEL_3867.jpg",
+            "w": 2400,
+            "h": 1600
+          },
+          {
+            "src": "images/24h-du-mans-2026/MEL_3770.jpg",
+            "w": 2400,
+            "h": 1600
+          }
+        ]
       }
     ]
   },

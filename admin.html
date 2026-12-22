@@ -58,6 +58,10 @@
       a {
         color: inherit;
       }
+      .row.is-hidden .tile,
+      .row.is-hidden .grow {
+        opacity: 0.4;
+      }
       [hidden] {
         display: none !important;
       }
@@ -880,7 +884,7 @@
         $("viewBtn").href =
           view.page === "album" ? "archive.html?y=" + encodeURIComponent(cfg.projects[view.id].year) + "&p=" + encodeURIComponent(view.id)
           : model ? "auto.html?m=" + slugify(model.model)
-          : { archive: "archive.html", auto: "auto.html", about: "about.html" }[view.page] || "index.html";
+          : { archive: "archive.html", auto: "auto.html", lemans: "lemans.html", about: "about.html" }[view.page] || "index.html";
         document.title = (dirty ? "• " : "") + "Administration";
       }
 
@@ -896,6 +900,8 @@
         cfg.auto.series.forEach((s) => {
           if (!s.groups.some((g) => g.photos.length)) out.push("La voiture « " + s.model + " » n'a aucune photo.");
         });
+        const badTime = [...cfg.lemans.before, ...cfg.lemans.passages, ...cfg.lemans.after].find((p) => p.time && !/^([01]?\d|2[0-3])[:h][0-5]\d$/.test(p.time.trim()));
+        if (badTime) out.push("Le Mans : l'heure « " + badTime.time + " » doit s'écrire comme 05:21.");
         return out;
       }
 
@@ -916,7 +922,7 @@
       // description set here are copied into each page's head. Only those
       // four values are touched, and a page is only rewritten if one of
       // them changed.
-      const PAGE_FILES = { home: "index.html", archive: "archive.html", auto: "auto.html", about: "about.html" };
+      const PAGE_FILES = { home: "index.html", archive: "archive.html", auto: "auto.html", lemans: "lemans.html", about: "about.html" };
 
       function attr(text) {
         return String(text).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -954,6 +960,8 @@
         const srcs = new Set();
         Object.values(cfg.projects).forEach((p) => [...p.photos, p.cover].forEach((s) => s && srcs.add(s)));
         cfg.auto.series.forEach((s) => s.groups.forEach((g) => g.photos.forEach((p) => srcs.add(p.src))));
+        const lm = cfg.lemans;
+        [...lm.before, ...lm.passages, ...lm.after, ...lm.cars.flatMap((c) => c.photos)].forEach((p) => srcs.add(p.src));
         let made = 0;
         let failed = 0;
         for (const src of srcs) {
@@ -1557,6 +1565,21 @@
         });
       }
 
+      // Takes a car off the site without deleting anything.
+      function hideButton(car) {
+        return h("button", {
+          class: "btn",
+          title: car.hidden ? "Remettre sur le site" : "Retirer du site sans rien supprimer",
+          onclick: (e) => {
+            e.stopPropagation();
+            commit(() => {
+              if (car.hidden) delete car.hidden;
+              else car.hidden = true;
+            });
+          },
+        }, car.hidden ? "Masquée" : "Visible");
+      }
+
       function pageAuto() {
         const list = () => [...cfg.auto.series];
         return [
@@ -1565,19 +1588,20 @@
             h("span", { class: "spacer" }),
             h("button", { class: "btn primary", onclick: newModel }, "+ Nouvelle voiture"),
           ),
-          h("p", { class: "help" }, "Une ligne par voiture, dans l'ordre de la page. Clique pour modifier ses photos."),
+          h("p", { class: "help" }, "Une ligne par voiture, dans l'ordre de la page. Clique pour modifier ses photos. Une voiture masquée reste ici mais n'apparaît plus sur le site."),
           cfg.auto.series.map((s, index) => {
             const handle = grip();
             const cover = s.cover || s.groups.flatMap((g) => g.photos)[0]?.src;
             const count = s.groups.reduce((n, g) => n + g.photos.length, 0);
             return sortable(
-              h("div", { class: "row click", onclick: () => go({ page: "model", index }) },
+              h("div", { class: "row click" + (s.hidden ? " is-hidden" : ""), onclick: () => go({ page: "model", index }) },
                 handle,
                 h("div", { class: "tile" }, cover && photo(cover)),
                 h("div", { class: "grow" },
                   h("div", { style: "font-size:18px;font-weight:500" }, s.model),
                   h("small", { style: "color:var(--muted)" }, count + " photos"),
                 ),
+                hideButton(s),
                 h("span", { style: "width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:" + s.color }),
               ),
               { kind: "model", owner: cfg.auto, get: list, set: (l) => (cfg.auto.series = l), index, handle },
@@ -1595,6 +1619,7 @@
           h("div", { class: "head", style: "margin-top:8px" },
             h("h2", null, s.model || "Sans nom"),
             h("span", { class: "spacer" }),
+            hideButton(s),
             h("button", {
               class: "btn danger",
               onclick: () => {
@@ -1652,6 +1677,239 @@
             );
           }),
           h("button", { class: "btn", onclick: () => commit(() => s.groups.push({ label: "", photos: [] })) }, "+ Nouveau chapitre"),
+        ];
+      }
+
+      // --- Le Mans ----------------------------------------------------
+      const LEMANS_FOLDER = "images/24h-du-mans-2026";
+
+      // Photos with an hour and a background.
+      function timedPhotos(key) {
+        const lm = cfg.lemans;
+        return [
+          lm[key].map((p, index) => {
+            const handle = grip();
+            return sortable(
+              h("div", { class: "row" },
+                handle,
+                colour(p, "color"),
+                h("div", { class: "tile" }, photo(p.src)),
+                h("div", { class: "grow fields" },
+                  field("Heure", p, "time", { placeholder: "05:21" }),
+                  labelled("Taille", h("button", {
+                    class: "btn",
+                    onclick: () => commit(() => {
+                      if (p.full) delete p.full;
+                      else p.full = true;
+                    }),
+                  }, p.full ? "Grande" : "Par deux")),
+                ),
+                h("button", { class: "link", title: "Retirer du site (le fichier reste sur ton PC)", onclick: () => {
+                  commit(() => lm[key].splice(index, 1));
+                  toast("Photo retirée", { undo: true });
+                } }, "×"),
+              ),
+              { kind: "timed", owner: lm[key], get: () => [...lm[key]], set: (l) => (lm[key] = l), index, handle },
+            );
+          }),
+          h("button", { class: "btn", onclick: async () => {
+            const added = [];
+            for (const src of await pickPhotos({ folder: LEMANS_FOLDER })) added.push(await sizeOf(src));
+            if (!added.length) return;
+            const last = lm[key].at(-1) || {};
+            commit(() => cfg.lemans[key].push(...added.map((p) => ({ ...p, time: last.time || "", color: last.color || "#ffffff" }))));
+          } }, "+ Photos"),
+        ];
+      }
+
+      // The page comes in close on the car: a box drawn around it says where
+      // it is. A small one also gets a close-up cut from the original.
+      const DETAIL_UNDER = 0.3; // car narrower than this part of the photo
+      const DETAIL_CARS = 2.4; // width of the close-up, in cars
+
+      async function newPassage() {
+        const [file] = await chooseFiles();
+        if (!file) return;
+        let bmp;
+        try {
+          bmp = await createImageBitmap(file);
+        } catch {
+          toast("Cette photo ne peut pas être lue (HEIC ou RAW par exemple).", { error: true });
+          return;
+        }
+        const box = await drawBox(bmp);
+        if (!box) return bmp.close();
+        const round = (v) => +v.toFixed(4);
+        const car = { x: round((box.x + box.w / 2) / bmp.width), y: round((box.y + box.h / 2) / bmp.height), w: round(box.w / bmp.width) };
+        let blob = null;
+        let detail = null;
+        if (car.w < DETAIL_UNDER) {
+          const w = Math.min(1, car.w * DETAIL_CARS);
+          const inside = (v) => round(Math.max(0, Math.min(v, 1 - w)));
+          detail = { x: inside(car.x - w / 2), y: inside(car.y - w / 2), w: round(w) };
+          const scale = Math.min(1, 2400 / (w * bmp.width));
+          const canvas = new OffscreenCanvas(Math.round(w * bmp.width * scale), Math.round(w * bmp.height * scale));
+          const ctx = canvas.getContext("2d");
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(bmp, detail.x * bmp.width, detail.y * bmp.height, w * bmp.width, w * bmp.height, 0, 0, canvas.width, canvas.height);
+          blob = await canvas.convertToBlob({ type: "image/jpeg", quality: 0.88 });
+        }
+        bmp.close();
+        const [src] = await importFiles(LEMANS_FOLDER, [file]);
+        if (!src) return;
+        const passage = { ...(await sizeOf(src)), car };
+        if (blob) {
+          const folder = LEMANS_FOLDER + "/details";
+          const dir = await dirAt(folder, true);
+          const name = await freeName(dir, decode(src.split("/").pop()));
+          const out = await (await dir.getFileHandle(name, { create: true })).createWritable();
+          await out.write(blob);
+          await out.close();
+          passage.detail = { src: folder + "/" + encodeURIComponent(name), ...detail };
+        }
+        const last = cfg.lemans.passages.at(-1) || {};
+        commit(() => cfg.lemans.passages.push({ ...passage, time: last.time || "", color: last.color || "#ffffff", model: "", number: "" }));
+      }
+
+      // Resolves with the box, in the photo's own pixels.
+      function drawBox(bmp) {
+        return new Promise((res) => {
+          const scale = Math.min(1, 900 / bmp.width, (innerHeight * 0.6) / bmp.height);
+          const canvas = h("canvas", { width: Math.round(bmp.width * scale), height: Math.round(bmp.height * scale), style: "display:block;cursor:crosshair;touch-action:none" });
+          const ctx = canvas.getContext("2d");
+          let box = null;
+          let from = null;
+          const ok = h("button", { class: "btn primary", type: "button", disabled: true, onclick: () => done(box) }, "Ajouter");
+          const draw = () => {
+            ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+            if (!box) return;
+            ctx.strokeStyle = "#fff";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(box.x * scale, box.y * scale, box.w * scale, box.h * scale);
+          };
+          const at = (e) => {
+            const r = canvas.getBoundingClientRect();
+            return [((e.clientX - r.left) / r.width) * bmp.width, ((e.clientY - r.top) / r.height) * bmp.height];
+          };
+          canvas.addEventListener("pointerdown", (e) => {
+            canvas.setPointerCapture(e.pointerId);
+            from = at(e);
+          });
+          canvas.addEventListener("pointermove", (e) => {
+            if (!from) return;
+            const [x, y] = at(e);
+            box = { x: Math.min(x, from[0]), y: Math.min(y, from[1]), w: Math.abs(x - from[0]), h: Math.abs(y - from[1]) };
+            ok.disabled = box.w < 40;
+            draw();
+          });
+          canvas.addEventListener("pointerup", () => (from = null));
+          const done = (out) => {
+            closeModal();
+            res(out);
+          };
+          draw();
+          openModal(h("div", { class: "box", style: "width:auto;max-width:none" },
+            h("h2", null, "Où est la voiture ?"),
+            h("p", { class: "help" }, "Trace un cadre autour d'elle, de l'avant à l'arrière. La page arrive en gros plan sur elle, puis montre la photo entière."),
+            canvas,
+            h("div", { class: "foot" },
+              h("span", { class: "spacer" }),
+              h("button", { class: "btn", type: "button", onclick: () => done(null) }, "Annuler"),
+              ok,
+            ),
+          ), () => done(null));
+        });
+      }
+
+      function pageLemans() {
+        const lm = cfg.lemans;
+        return [
+          h("div", { class: "head" },
+            h("h2", null, "Le Mans"),
+            h("span", { class: "spacer" }),
+          ),
+          h("p", { class: "help" }, "La page suit la course : la couleur du fond et l'horloge passent d'une photo à la suivante."),
+          h("h3", null, "Ouverture"),
+          h("div", { class: "row" },
+            h("div", { class: "tile" }, lm.hero && photo(lm.hero.src)),
+            h("div", { class: "grow fields" },
+              field("Titre", lm, "title"),
+              labelled("Photo", h("button", { class: "btn", onclick: async () => {
+                const [src] = await pickPhotos({ folder: LEMANS_FOLDER });
+                if (!src) return;
+                const size = await sizeOf(src);
+                commit(() => (cfg.lemans.hero = size));
+              } }, "Changer")),
+              labelled("Couleur de la nuit", colour(lm, "nightColor")),
+            ),
+          ),
+          h("h3", null, "Avant la nuit"),
+          h("p", { class: "help" }, "« Grande » : seule, sur toute la largeur, un peu coupée en haut et en bas sur PC. « Par deux » : à côté de la suivante, entière."),
+          timedPhotos("before"),
+          h("h3", null, "Passages"),
+          h("p", { class: "help" }, "Chaque photo arrive en gros plan sur sa voiture, puis se montre entière. Pour en ajouter une, prends la photo en taille réelle, telle que Lightroom l'exporte, au format paysage."),
+          lm.passages.map((p, index) => {
+            const handle = grip();
+            return sortable(
+              h("div", { class: "row" },
+                handle,
+                colour(p, "color"),
+                h("div", { class: "tile" }, photo(p.src)),
+                h("div", { class: "grow fields" },
+                  field("Voiture", p, "model"),
+                  field("Numéro", p, "number"),
+                  field("Heure", p, "time", { placeholder: "05:21" }),
+                ),
+                h("button", { class: "link", title: "Retirer du site (le fichier reste sur ton PC)", onclick: () => {
+                  commit(() => lm.passages.splice(index, 1));
+                  toast("Passage retiré", { undo: true });
+                } }, "×"),
+              ),
+              { kind: "passage", owner: lm, get: () => [...lm.passages], set: (l) => (lm.passages = l), index, handle },
+            );
+          }),
+          h("button", { class: "btn", onclick: () => newPassage().catch((e) => toast("Ajout impossible : " + e.message, { error: true })) }, "+ Passage"),
+          h("h3", null, "Après le lever du soleil"),
+          timedPhotos("after"),
+          h("h3", null, "Voitures"),
+          h("p", { class: "help" }, "« Copier le lien » donne l'adresse qui ouvre la page directement sur cette voiture, à mettre dans un mail."),
+          lm.cars.map((c, index) => {
+            const handle = grip();
+            return sortable(
+              h("div", { class: "row" + (c.hidden ? " is-hidden" : "") },
+                handle,
+                colour(c, "color"),
+                h("div", { class: "grow" },
+                  h("div", { class: "fields", style: "margin-bottom:8px" },
+                    field("Voiture", c, "model"),
+                    field("Numéros", c, "numbers"),
+                  ),
+                  photoGrid({
+                    kind: "lemans-car",
+                    owner: c,
+                    sized: true,
+                    folder: LEMANS_FOLDER,
+                    get: () => [...c.photos],
+                    set: (list) => (c.photos = list),
+                  }),
+                  h("div", { class: "foot", style: "margin-top:8px" },
+                    hideButton(c),
+                    h("button", { class: "btn", onclick: async () => {
+                      const url = "https://armel-kervennal.com/lemans.html#" + slugify(c.model);
+                      await navigator.clipboard.writeText(url);
+                      toast("Lien copié : " + url);
+                    } }, "Copier le lien"),
+                  ),
+                ),
+                h("button", { class: "link", title: "Supprimer cette voiture", onclick: () => {
+                  commit(() => lm.cars.splice(index, 1));
+                  toast("Voiture supprimée", { undo: true });
+                } }, "×"),
+              ),
+              { kind: "lemans-line", owner: lm, get: () => [...lm.cars], set: (l) => (lm.cars = l), index, handle },
+            );
+          }),
+          h("button", { class: "btn", onclick: () => commit(() => lm.cars.push({ model: "", numbers: "", color: "#dddddd", photos: [] })) }, "+ Voiture"),
         ];
       }
 
@@ -1765,7 +2023,7 @@
 
       function pageSettings() {
         const site = cfg.site;
-        const pageNames = { home: "Accueil", archive: "Archive", auto: "Automobile", about: "À propos" };
+        const pageNames = { home: "Accueil", archive: "Archive", auto: "Automobile", lemans: "Le Mans", about: "À propos" };
         return [
           h("h2", null, "Réglages du site"),
           h("h3", null, "Nom"),
@@ -1813,6 +2071,7 @@
         album: pageAlbum,
         auto: pageAuto,
         model: pageModel,
+        lemans: pageLemans,
         about: pageAbout,
         settings: pageSettings,
       };
@@ -1820,6 +2079,7 @@
         ["home", "Accueil", () => cfg.sequence.length],
         ["archive", "Archive", () => Object.keys(cfg.projects).length],
         ["auto", "Automobile", () => cfg.auto.series.length],
+        ["lemans", "Le Mans", () => cfg.lemans.cars.length],
         ["about", "À propos"],
         ["settings", "Réglages"],
       ];

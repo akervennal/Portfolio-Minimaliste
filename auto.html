@@ -465,6 +465,7 @@
       <nav class="menu" id="menu" hidden>
         <a href="archive.html">archive</a>
         <a href="auto.html" class="is-current">automobile</a>
+        <a href="lemans.html">le mans</a>
         <a href="about.html">about</a>
       </nav>
     </header>
@@ -486,11 +487,11 @@
     <script src="gallery.js"></script>
     <script src="colour.js"></script>
     <script>
-      // A car shows up once it has photos; without a chosen cover, its
+      // A car shows up once it has photos, unless hidden in the admin; without a chosen cover, its
       // first photo stands in.
       const series = (((window.SITE_CONFIG && SITE_CONFIG.auto) || {}).series || [])
         .map((s) => ({ ...s, cover: s.cover || s.groups.flatMap((g) => g.photos)[0]?.src }))
-        .filter((s) => s.cover);
+        .filter((s) => s.cover && !s.hidden);
       const hdr = document.getElementById("hdr");
       const view = document.getElementById("view");
       const phone = matchMedia("(max-width: 700px)");

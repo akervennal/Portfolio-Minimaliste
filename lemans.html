@@ -1,0 +1,1175 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Armel Kervennal — 24 Heures du Mans</title>
+    <meta
+      name="description"
+      content="Les 24 Heures du Mans 2026 photographiées par Armel Kervennal."
+    />
+    <link rel="icon" type="image/png" href="Favicon/favicon.png" />
+    <link rel="canonical" href="https://armel-kervennal.com/lemans.html" />
+    <!-- link preview on messaging apps and social networks -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Armel Kervennal" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:url" content="https://armel-kervennal.com/lemans.html" />
+    <meta property="og:title" content="Armel Kervennal — 24 Heures du Mans" />
+    <meta property="og:description" content="Les 24 Heures du Mans 2026 photographiées par Armel Kervennal." />
+    <meta property="og:image" content="https://armel-kervennal.com/images/og-lemans.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- set synchronously so the pre-paint state matches what JS will draw -->
+    <script>
+      document.documentElement.className = "js";
+    </script>
+
+    <style>
+      :root {
+        --sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+        --ink: #111;
+        --muted: rgba(17, 17, 17, 0.55);
+        --ease: cubic-bezier(0.16, 1, 0.3, 1);
+        --gap: 13px;
+        --edge: 32px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        background: #fff;
+      }
+
+      body {
+        font-family: var(--sans);
+        font-weight: 400;
+        font-size: 15px;
+        line-height: 1.6;
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      /* clip, not hidden: hidden would unstick the night's clock */
+      main {
+        overflow-x: clip;
+      }
+
+      a {
+        color: inherit;
+      }
+      button {
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .hdr {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 50;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding: 26px 32px;
+        font-size: 17px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        color: #111;
+      }
+      .hdr a {
+        text-decoration: none;
+      }
+      .hdr a:hover {
+        opacity: 0.55;
+      }
+      .hdr.on-dark {
+        color: #fff;
+      }
+
+      /* Photos keep their own shape (--r). Only the opening and the large
+         ones lose a little at the top and bottom, on a computer, to run the
+         screen's width: never more than a fifth. */
+
+      /* ============================================================
+         OPENING — the photo and the name across the screen
+         ============================================================ */
+      .hero {
+        position: relative;
+        height: clamp(53.4vw, 100svh, 66.67vw);
+        overflow: hidden;
+        background: #100d12;
+      }
+      .hero img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 100%;
+      }
+      .hero h1 {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 1.5vw;
+        overflow: hidden;
+        color: #fff;
+        font-size: 25.5vw;
+        font-weight: 500;
+        letter-spacing: -0.05em;
+        line-height: 0.86;
+        text-align: center;
+        white-space: nowrap;
+      }
+      .hero h1 span {
+        display: block;
+        padding-bottom: 0.04em;
+        animation: rise 1.1s 0.15s var(--ease) backwards;
+      }
+      @keyframes rise {
+        from {
+          transform: translateY(100%);
+        }
+      }
+
+      /* ============================================================
+         PHOTOS — alone across the screen, or two by two at the same
+         height, each taking a width in proportion to its shape (--r)
+         ============================================================ */
+      .scene {
+        display: flex;
+        flex-direction: column;
+        gap: 22svh;
+        padding: 22svh 0;
+      }
+      .shot {
+        display: block;
+        overflow: hidden;
+      }
+      .shot img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 65%;
+      }
+      .js .shot img {
+        opacity: 0;
+        transition: opacity 0.7s var(--ease);
+      }
+      .js .shot img.loaded {
+        opacity: 1;
+      }
+      .shot.full {
+        width: 100%;
+        height: clamp(53.4vw, 100svh, 66.67vw);
+      }
+      .pair {
+        display: flex;
+        gap: var(--gap);
+        padding: 0 var(--gap);
+      }
+      .pair .shot {
+        flex: var(--r) 1 0;
+        aspect-ratio: var(--r);
+      }
+      .pair.alone .shot {
+        flex: 0 0 72%;
+        margin-left: auto;
+      }
+      .pair.alone.tall .shot {
+        flex-basis: 40%;
+      }
+      .shot:focus-visible,
+      .to-grid:focus-visible,
+      .panel-title:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+
+      /* ============================================================
+         CLOCK — the hour of the photo at the centre of the screen. In
+         the night, with no photo to show, it takes the whole screen.
+         ============================================================ */
+      .clock {
+        position: fixed;
+        left: var(--edge);
+        bottom: 26px;
+        z-index: 10;
+        font-size: 20px;
+        font-weight: 500;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        color: #111;
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity 0.35s var(--ease),
+          color 0.25s linear;
+      }
+      .clock.is-on {
+        opacity: 1;
+      }
+      .clock.on-dark {
+        color: #fff;
+      }
+      .night {
+        height: 240svh;
+      }
+      .night-clock {
+        position: sticky;
+        top: 0;
+        height: 100svh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 30vw;
+        font-weight: 500;
+        letter-spacing: -0.05em;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* ============================================================
+         PASSAGES — each photo comes in close on its car, filling the
+         screen, then draws back with the scroll until it shows whole
+         ============================================================ */
+      .pass {
+        height: 180svh;
+      }
+      .stage {
+        position: sticky;
+        top: 0;
+        height: 100svh;
+        overflow: hidden;
+      }
+      .zoom {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: min(100vw, calc(84svh * var(--r)));
+        transform-origin: 0 0;
+        will-change: transform;
+      }
+      .zoom .shot {
+        position: relative;
+        width: 100%;
+        aspect-ratio: var(--r);
+      }
+      /* the car again, from the original, to stay sharp up close */
+      .zoom .shot .detail {
+        position: absolute;
+        height: auto;
+      }
+      /* on the right: the clock is on the left */
+      .pass-name {
+        position: absolute;
+        display: flex;
+        gap: 0.9em;
+        font-size: 20px;
+        font-weight: 500;
+        line-height: 1.3;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      /* ============================================================
+         CARS — a grid, each photo close on its car; pointed at, it draws
+         back to the whole photo
+         ============================================================ */
+      .cars {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 36px var(--gap);
+        padding: 22svh var(--gap) 12svh;
+      }
+      .card {
+        display: block;
+        min-width: 0;
+        font-size: 17px;
+        font-weight: 500;
+        line-height: 1.3;
+        text-align: left;
+      }
+      .card-photo {
+        display: block;
+        overflow: hidden;
+        aspect-ratio: 3 / 2;
+        margin-bottom: 8px;
+      }
+      .card-photo img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform-origin: 0 0;
+        transform: var(--close);
+        transition: transform 0.9s var(--ease);
+      }
+      @media (hover: hover) {
+        .card:hover .card-photo img {
+          transform: none;
+        }
+      }
+      .card-name {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0 12px;
+        font-variant-numeric: tabular-nums;
+      }
+      .card-name span + span {
+        opacity: 0.55;
+      }
+      .card:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 4px;
+      }
+
+      /* ============================================================
+         PANEL — a car, over the page, which stays where it is below
+         ============================================================ */
+      html.has-panel {
+        overflow: hidden;
+      }
+      .panel {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        transform: translateY(100%);
+        visibility: hidden;
+        transition:
+          transform 0.7s var(--ease),
+          visibility 0s linear 0.7s;
+      }
+      .panel.is-open {
+        transform: none;
+        visibility: visible;
+        transition: transform 0.7s var(--ease);
+      }
+      .panel.at-once {
+        transition: none;
+      }
+      .panel-scroll {
+        height: 100%;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: none;
+      }
+      .panel-scroll::-webkit-scrollbar {
+        display: none;
+      }
+      .panel-close {
+        position: absolute;
+        top: 24px;
+        right: 32px;
+        z-index: 2;
+        font-size: 17px;
+        font-weight: 500;
+        color: #111;
+        transition: color 0.25s linear;
+      }
+      .panel-close::before {
+        content: "";
+        position: absolute;
+        inset: -14px;
+      }
+      .panel-close.on-dark {
+        color: #fff;
+      }
+      .panel-title {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 24px;
+        width: 100%;
+        text-align: left;
+        padding: 74px var(--edge) 20px;
+        font-size: clamp(26px, 5.4vw, 104px);
+        font-weight: 500;
+        letter-spacing: -0.03em;
+        line-height: 1.12;
+      }
+      .panel-title span {
+        transition: opacity 0.3s;
+      }
+      .panel-title:hover span {
+        opacity: 0.55;
+      }
+      .panel-title span + span {
+        flex: none;
+        font-variant-numeric: tabular-nums;
+        word-spacing: 0.12em;
+        opacity: 0.55;
+      }
+      .car-photos {
+        display: flex;
+        flex-direction: column;
+        gap: var(--gap);
+      }
+      .car-photos .pair.alone .shot {
+        margin-left: 0;
+      }
+      .to-grid {
+        display: block;
+        width: 100%;
+        padding: 26px var(--edge) 32px;
+        border-top: 1px solid currentColor;
+        font-size: clamp(26px, 5.4vw, 104px);
+        font-weight: 500;
+        letter-spacing: -0.03em;
+        line-height: 1.12;
+        text-align: left;
+      }
+      .to-grid span {
+        transition: opacity 0.3s;
+      }
+      .to-grid:hover span {
+        opacity: 0.55;
+      }
+
+      /* ============================================================
+         CONTACT
+         ============================================================ */
+      .contact {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 10svh var(--edge) 48px;
+        font-weight: 500;
+      }
+      .contact a {
+        text-decoration: none;
+        transition: opacity 0.3s;
+      }
+      .contact a:hover {
+        opacity: 0.55;
+      }
+      .mail {
+        font-size: clamp(22px, 5.4vw, 104px);
+        letter-spacing: -0.03em;
+        line-height: 1.12;
+      }
+      .insta {
+        font-size: 20px;
+      }
+
+      /* Phone: photos one under the other, the width of the screen. */
+      @media (max-width: 700px) {
+        :root {
+          --gap: 12px;
+          --edge: 20px;
+        }
+        .hdr {
+          padding: 20px 20px;
+          font-size: 15px;
+        }
+        .hero {
+          height: 100svh;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          gap: 20px;
+        }
+        /* a little off the sides, to give the photo some height */
+        .hero img {
+          height: auto;
+          aspect-ratio: 1.2;
+        }
+        .hero h1 {
+          position: static;
+        }
+        .scene {
+          gap: 12svh;
+          padding: 14svh 0;
+        }
+        .shot.full {
+          height: auto;
+          aspect-ratio: var(--r);
+        }
+        .pair {
+          flex-direction: column;
+          gap: 12svh;
+          padding: 0;
+        }
+        .pair .shot,
+        .pair.alone .shot,
+        .pair.alone.tall .shot {
+          flex: none;
+          width: 100%;
+        }
+        .car-photos .pair {
+          gap: var(--gap);
+        }
+        .night {
+          height: 200svh;
+        }
+        .pass {
+          height: 165svh;
+        }
+        .pass-name {
+          font-size: 15px;
+        }
+        .clock {
+          bottom: 24px;
+          font-size: 17px;
+        }
+        .car.is-open {
+          padding-top: 64px;
+        }
+        .cars {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 24px var(--gap);
+          padding-left: var(--gap);
+          padding-right: var(--gap);
+        }
+        .card {
+          font-size: 14px;
+        }
+        .panel-close {
+          top: 18px;
+          right: 20px;
+          font-size: 15px;
+        }
+        .panel-title {
+          padding: 60px var(--edge) 14px;
+        }
+        .insta {
+          font-size: 17px;
+        }
+      }
+
+      @view-transition {
+        navigation: auto;
+      }
+      ::view-transition-old(root),
+      ::view-transition-new(root) {
+        animation-duration: 0.5s;
+        animation-timing-function: var(--ease);
+      }
+
+      @media (min-width: 701px) and (max-width: 1100px) {
+        .cars {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .panel,
+        .card-photo img {
+          transition: none;
+        }
+        .pass {
+          height: 100svh;
+        }
+        .hero h1 span {
+          animation: none;
+        }
+        .shot img,
+        .clock {
+          transition: none !important;
+        }
+        ::view-transition-group(*),
+        ::view-transition-old(*),
+        ::view-transition-new(*) {
+          animation: none !important;
+        }
+      }
+    </style>
+    <link rel="stylesheet" href="menu.css" />
+    <link rel="stylesheet" href="gallery.css" />
+  </head>
+
+  <body data-page="lemans">
+    <header class="hdr" id="hdr">
+      <a href="index.html">Armel Kervennal</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+      <nav class="menu" id="menu" hidden>
+        <a href="archive.html">archive</a>
+        <a href="auto.html">automobile</a>
+        <a href="lemans.html" class="is-current">le mans</a>
+        <a href="about.html">about</a>
+      </nav>
+    </header>
+    <div class="menu-scrim" id="menuScrim" hidden></div>
+
+    <main id="view"></main>
+    <div class="clock" id="clock" aria-hidden="true"></div>
+
+    <div class="panel" id="panel" role="dialog" aria-modal="true" inert>
+      <button class="panel-close" id="panelClose" type="button">fermer</button>
+      <div class="panel-scroll" id="panelScroll" tabindex="-1"><div class="panel-in" id="panelIn"></div></div>
+    </div>
+
+    <div class="lb" id="lb">
+      <button class="lb-close" id="lbClose">fermer · esc</button>
+      <button class="lb-nav prev" id="lbPrev" aria-label="Photo précédente"></button>
+      <div class="lb-stage" id="lbStage"></div>
+      <button class="lb-nav next" id="lbNext" aria-label="Photo suivante"></button>
+      <div class="lb-counter" id="lbCounter"></div>
+    </div>
+
+    <script src="site-config.js"></script>
+    <script src="menu.js"></script>
+    <script src="photo-info.js"></script>
+    <script src="gallery.js"></script>
+    <script src="colour.js"></script>
+    <script>
+      const page = (window.SITE_CONFIG && SITE_CONFIG.lemans) || {};
+      const contact = ((SITE_CONFIG.content || {}).contact) || {};
+      const view = document.getElementById("view");
+      const hdr = document.getElementById("hdr");
+      const clock = document.getElementById("clock");
+      const panel = document.getElementById("panel");
+      const panelScroll = document.getElementById("panelScroll");
+      const panelIn = document.getElementById("panelIn");
+      const panelClose = document.getElementById("panelClose");
+      const phone = matchMedia("(max-width: 700px)");
+      const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+      function el(tag, cls, text) {
+        const n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text != null) n.textContent = text;
+        return n;
+      }
+
+      function slug(text) {
+        return text
+          .normalize("NFD")
+          .replace(/[̀-ͯ]/g, "")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "");
+      }
+
+      // "05:21" -> minutes. The page starts on Saturday afternoon: before
+      // noon is the next day.
+      function minutes(time) {
+        const m = /^(\d{1,2})[:h](\d{2})$/.exec((time || "").trim());
+        if (!m) return null;
+        const t = +m[1] * 60 + +m[2];
+        return t < 720 ? t + 1440 : t;
+      }
+      function hour(t) {
+        const m = Math.round(t) % 1440;
+        return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+      }
+
+      // --- building blocks ----------------------------------------------
+      // What sets the page's colour and hour as it scrolls by.
+      const marks = []; // { el, color, time }
+      let media = []; // images the header and clock can be over
+      let queued = false; // a repaint is on its way
+
+      // Opens the viewer on a set of photos. Its close button goes back to
+      // the image carrying the photo's number: only this set's may have one.
+      function openSet(set, i) {
+        document.querySelectorAll("img[data-lb]").forEach((img) => delete img.dataset.lb);
+        set.forEach((s, k) => s.img && (s.img.dataset.lb = k));
+        openLightbox(set.map((s) => s.src), i, set[i].img);
+      }
+
+      function watch(img) {
+        media.push(img);
+        img.addEventListener("load", () => {
+          img.classList.add("loaded");
+          readTones(img);
+          request();
+        });
+      }
+
+      function shot(photo, set, alt, sizes) {
+        const btn = el("button", "shot" + (photo.full ? " full" : ""));
+        btn.type = "button";
+        btn.style.setProperty("--r", photo.w / photo.h);
+        const img = el("img");
+        img.alt = alt;
+        img.loading = "lazy";
+        img.decoding = "async";
+        watch(img);
+        setThumb(img, photo.src, { w: photo.w, sizes });
+        btn.appendChild(img);
+        const i = set.push({ src: photo.src, img }) - 1;
+        btn.addEventListener("click", () => openSet(set, i));
+        return btn;
+      }
+
+      // The full ones alone, the others two by two.
+      function rows(photos, set, alt, onShot) {
+        const out = [];
+        let pair = null;
+        photos.forEach((photo) => {
+          const sizes = photo.full ? "100vw" : "(max-width: 700px) 100vw, 72vw";
+          const node = shot(photo, set, alt, sizes);
+          if (onShot) onShot(node, photo);
+          if (photo.full) {
+            out.push(node);
+            pair = null;
+            return;
+          }
+          if (!pair) {
+            pair = el("div", "pair");
+            out.push(pair);
+          }
+          pair.appendChild(node);
+          if (pair.children.length === 2) pair = null;
+        });
+        out.forEach((row) => {
+          if (!row.classList.contains("pair") || row.children.length !== 1) return;
+          row.classList.add("alone");
+          row.classList.toggle("tall", +row.firstChild.style.getPropertyValue("--r") < 1);
+        });
+        return out;
+      }
+
+      const all = []; // every photo down the page, for the viewer
+      const mark = (node, photo) => marks.push({ el: node, color: photo.color, time: minutes(photo.time) });
+
+      function scene(photos) {
+        const s = el("section", "scene");
+        s.append(...rows(photos, all, "24 Heures du Mans", mark));
+        return s;
+      }
+
+      // --- opening --------------------------------------------------------
+      const hero = el("section", "hero");
+      let heroImg = null;
+      if (page.hero) {
+        heroImg = el("img");
+        heroImg.alt = "24 Heures du Mans";
+        heroImg.fetchPriority = "high";
+        watch(heroImg);
+        heroImg.src = page.hero.src;
+        hero.appendChild(heroImg);
+      }
+      const title = el("h1");
+      title.appendChild(el("span", "", page.title || "Le Mans"));
+      hero.appendChild(title);
+      view.appendChild(hero);
+
+      // --- before the night -------------------------------------------------
+      const before = page.before || [];
+      const passages = page.passages || [];
+      const after = page.after || [];
+      const first = before.length ? scene(before) : null;
+      if (first) view.appendChild(first);
+
+      // --- the night ----------------------------------------------------------
+      const dusk = minutes((before.at(-1) || {}).time);
+      const dawn = minutes(([...passages, ...after][0] || {}).time);
+      let night = null;
+      let nightClock = null;
+      if (dusk != null && dawn != null) {
+        night = el("section", "night");
+        nightClock = el("div", "night-clock", hour(dusk));
+        nightClock.setAttribute("aria-hidden", "true");
+        night.appendChild(nightClock);
+        view.appendChild(night);
+      }
+
+      // --- passages -----------------------------------------------------------
+      let passes = [];
+      function passOf(p, set) {
+        const box = el("div", "pass");
+        const stage = el("div", "stage");
+        const zoom = el("div", "zoom");
+        zoom.style.setProperty("--r", p.w / p.h);
+        const btn = shot(p, set, [p.model, p.number && "n° " + p.number].filter(Boolean).join(" "), "100vw");
+        if (p.detail) {
+          const img = el("img", "detail");
+          img.alt = "";
+          img.loading = "lazy";
+          img.decoding = "async";
+          img.style.left = p.detail.x * 100 + "%";
+          img.style.top = p.detail.y * 100 + "%";
+          img.style.width = p.detail.w * 100 + "%";
+          img.addEventListener("load", () => img.classList.add("loaded"));
+          img.src = p.detail.src;
+          btn.appendChild(img);
+        }
+        zoom.appendChild(btn);
+        const name = el("div", "pass-name");
+        name.append(el("span", "", p.model || ""), el("span", "", p.number || ""));
+        stage.append(zoom, name);
+        box.appendChild(stage);
+        passes.push({ box, zoom, name, car: p.car || { x: 0.5, y: 0.6, w: 0.35 } });
+        return box;
+      }
+      if (passages.length) {
+        const s = el("section", "passages");
+        passages.forEach((p) => {
+          const box = passOf(p, all);
+          s.appendChild(box);
+          mark(box, p);
+        });
+        view.appendChild(s);
+      }
+
+      // --- after sunrise --------------------------------------------------------
+      const last = after.length ? scene(after) : null;
+      if (last) view.appendChild(last);
+
+      // --- cars -------------------------------------------------------------------
+      // Each has its address (lemans.html#bmw-m-hybrid-v8), to send a team
+      // straight to its own.
+      const CARD_CAR = 0.8; // width of the car, as part of its card's
+      const cars = (page.cars || [])
+        .filter((c) => !c.hidden && c.photos.length)
+        .map((c) => ({ ...c, id: slug(c.model) }));
+      const carsEl = el("section", "cars");
+      cars.forEach((car) => {
+        const btn = el("button", "card");
+        btn.type = "button";
+        const known = car.photos.map((p) => passages.find((b) => b.src === p.src && b.car)).find(Boolean);
+        const at = car.card || (known && { src: known.src, ...known.car });
+        const box = el("span", "card-photo");
+        const img = el("img");
+        img.alt = "";
+        img.loading = "lazy";
+        img.decoding = "async";
+        img.src = at ? at.src : car.photos[0].src;
+        if (at) {
+          // Scaled around the car, never past the photo's edges.
+          const k = Math.max(1, CARD_CAR / at.w);
+          const shift = (spot) => Math.min(0, Math.max(1 - k, 0.5 - spot * k)) * 100;
+          img.style.setProperty("--close", "translate(" + shift(at.x) + "%," + shift(at.y) + "%) scale(" + k + ")");
+        }
+        box.appendChild(img);
+        const name = el("span", "card-name");
+        name.append(el("span", "", car.model), el("span", "", car.numbers || ""));
+        btn.append(box, name);
+        btn.addEventListener("click", () => {
+          history.pushState({ inPage: true }, "", "#" + car.id);
+          openPanel(car);
+        });
+        car.card = btn;
+        carsEl.appendChild(btn);
+      });
+      if (cars.length) view.appendChild(carsEl);
+
+      // --- panel --------------------------------------------------------------------
+      let openCar = null;
+      let emptying = 0;
+
+      function fillPanel(car) {
+        emptyPanel();
+        // The title leads back, as on the archive and car pages.
+        const title = el("h2");
+        const titleBtn = el("button", "panel-title");
+        titleBtn.type = "button";
+        titleBtn.append(el("span", "", car.model), el("span", "", car.numbers || ""));
+        titleBtn.addEventListener("click", leaveCar);
+        title.appendChild(titleBtn);
+        // Its passages first, large, then its other photos.
+        const set = [];
+        const photos = el("div", "car-photos");
+        const close = car.photos.map((p) => passages.find((b) => b.src === p.src)).filter(Boolean);
+        const others = car.photos.filter((p) => !close.some((b) => b.src === p.src));
+        photos.append(
+          ...close.map((b) => passOf(b, set)),
+          ...rows(others.map((p) => ({ ...p, full: false })), set, car.model),
+        );
+        panelIn.append(title, photos, contactBlock());
+        const all = el("button", "to-grid");
+        all.type = "button";
+        all.setAttribute("aria-label", "Toutes les voitures");
+        all.appendChild(el("span", "", "←"));
+        all.addEventListener("click", leaveCar);
+        panelIn.appendChild(all);
+        const lab = hexToOklab(car.color || "#ffffff");
+        panel._dark = lab[0] < 0.62;
+        panel.style.backgroundColor = car.color || "#ffffff";
+        panel.style.color = panel._dark ? "#f2f2f2" : "#111111";
+        panel.setAttribute("aria-label", car.model);
+        panelScroll.scrollTop = 0;
+      }
+
+      function emptyPanel() {
+        clearTimeout(emptying);
+        media = media.filter((img) => !panelIn.contains(img));
+        passes = passes.filter((pass) => !panelIn.contains(pass.box));
+        panelIn.replaceChildren();
+      }
+
+      function openPanel(car, atOnce) {
+        openCar = car;
+        fillPanel(car);
+        panel.classList.toggle("at-once", !!atOnce);
+        document.documentElement.classList.add("has-panel");
+        panel.inert = false;
+        view.inert = hdr.inert = true;
+        void panel.offsetWidth; // let it start from below
+        panel.classList.add("is-open");
+        panelScroll.focus({ preventScroll: true });
+        // The card of the car on screen is the one found on closing.
+        const r = car.card.getBoundingClientRect();
+        if (r.top < 0 || r.bottom > window.innerHeight) car.card.scrollIntoView({ block: "center", behavior: "instant" });
+        request();
+      }
+
+      function closePanel() {
+        if (!openCar) return;
+        const card = openCar.card;
+        openCar = null;
+        panel.classList.remove("is-open", "at-once");
+        panel.inert = true;
+        view.inert = hdr.inert = false;
+        document.documentElement.classList.remove("has-panel");
+        card.focus({ preventScroll: true });
+        emptying = setTimeout(emptyPanel, 750); // once it is out of sight
+        request();
+      }
+
+      function leaveCar() {
+        if (history.state && history.state.inPage) {
+          history.back(); // closes it, see popstate
+          return;
+        }
+        history.replaceState(null, "", location.pathname + location.search);
+        closePanel();
+      }
+      panelClose.addEventListener("click", leaveCar);
+      panelScroll.addEventListener("scroll", request, { passive: true });
+      // Before the viewer's own Escape, which only closes the photo.
+      window.addEventListener(
+        "keydown",
+        (e) => {
+          if (e.key === "Escape" && openCar && !lb.classList.contains("open")) leaveCar();
+        },
+        true,
+      );
+
+      // --- contact ------------------------------------------------------------------
+      function contactBlock() {
+        const foot = el("section", "contact");
+        if (contact.email) {
+          const a = el("a", "mail", contact.email);
+          a.href = "mailto:" + contact.email;
+          foot.appendChild(a);
+        }
+        if (contact.instagramHandle) {
+          const a = el("a", "insta", contact.instagramHandle);
+          a.href = contact.instagramUrl || "#";
+          a.target = "_blank";
+          a.rel = "noopener";
+          foot.appendChild(a);
+        }
+        return foot;
+      }
+      const foot = contactBlock();
+      view.appendChild(foot);
+
+      // --- light or dark behind the header and the clock ------------------------------
+      // Each image is read once, shrunk to a few squares.
+      const TONES = 12;
+      const toneCtx = Object.assign(document.createElement("canvas"), { width: TONES, height: TONES }).getContext("2d", { willReadFrequently: true });
+      function readTones(img) {
+        try {
+          toneCtx.drawImage(img, 0, 0, TONES, TONES);
+          const px = toneCtx.getImageData(0, 0, TONES, TONES).data;
+          img._tones = Array.from({ length: TONES * TONES }, (_, i) => (0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2]) / 255);
+        } catch (e) {} // opened from the disk, without a server
+      }
+      // Lightness of what is at a point of the screen; null: the page itself.
+      function toneAt(x, y) {
+        for (const img of media) {
+          // the page and the panel each look at their own photos
+          if (panel.contains(img) !== !!openCar) continue;
+          const b = img.getBoundingClientRect();
+          const stage = img.closest(".stage");
+          if (stage) {
+            const s = stage.getBoundingClientRect();
+            if (y < s.top || y >= s.bottom) continue;
+          }
+          if (x < b.left || x >= b.right || y < b.top || y >= b.bottom || !b.width) continue;
+          if (!img._tones) return null;
+          // the part of the photo that object-fit: cover leaves showing
+          const [ox, oy] = getComputedStyle(img).objectPosition.split(" ").map((v) => parseFloat(v) / 100);
+          const k = Math.max(b.width / img.naturalWidth, b.height / img.naturalHeight);
+          const w = img.naturalWidth * k;
+          const h = img.naturalHeight * k;
+          const at = (v) => Math.min(TONES - 1, Math.max(0, Math.floor(v * TONES)));
+          return img._tones[at((y - b.top + (h - b.height) * oy) / h) * TONES + at((x - b.left + (w - b.width) * ox) / w)];
+        }
+        return null;
+      }
+      function overDark(x, y, pageDark) {
+        const t = toneAt(x, y);
+        if (t !== null) return t < 0.55;
+        return (!openCar && hero.getBoundingClientRect().bottom > y) || pageDark;
+      }
+
+      // --- scroll -----------------------------------------------------------------------
+      // The colour and the hour run from one photo's centre to the next.
+      const WHITE = hexToOklab("#ffffff");
+      const NIGHT = hexToOklab(page.nightColor || "#0b1018");
+      let stops = [];
+      let vh = window.innerHeight;
+      let heroH = 0;
+      let nightBox = null;
+      let clockFrom = 0;
+      let clockTo = 0;
+
+      function measure() {
+        vh = window.innerHeight;
+        const y0 = window.scrollY;
+        const box = (n) => {
+          const r = n.getBoundingClientRect();
+          return { top: r.top + y0, bottom: r.bottom + y0, mid: (r.top + r.bottom) / 2 + y0 };
+        };
+        heroH = hero.offsetHeight;
+        stops = [];
+        let lab = null;
+        marks.forEach((m) => {
+          lab = m.color ? hexToOklab(m.color) : lab || WHITE;
+          stops.push({ y: box(m.el).mid, lab, t: m.time });
+        });
+        nightBox = night && box(night);
+        if (night) {
+          stops.push(
+            { y: nightBox.top + vh / 2, lab: NIGHT, t: dusk },
+            { y: nightBox.bottom - vh / 2, lab: NIGHT, t: dawn },
+          );
+        }
+        const c = cars.length ? box(carsEl) : box(foot);
+        stops.push({ y: c.top + vh * 0.3, lab: WHITE, t: null });
+        stops.sort((a, b) => a.y - b.y);
+        clockFrom = heroH;
+        clockTo = last ? box(last).bottom : c.top;
+        request();
+      }
+
+      function paint() {
+        queued = false;
+        const y = window.scrollY;
+        const mid = y + vh / 2;
+
+        let k = stops.findIndex((s) => s.y > mid);
+        if (k === -1) k = stops.length;
+        const a = stops[Math.max(k - 1, 0)];
+        const b = stops[Math.min(k, stops.length - 1)];
+        const f = b.y > a.y ? Math.min(1, Math.max(0, (mid - a.y) / (b.y - a.y))) : 0;
+        const lab = a.lab.map((v, i) => v + (b.lab[i] - v) * f);
+        const dark = lab[0] < 0.62;
+        const bg = oklabToCss(lab);
+        document.documentElement.style.backgroundColor = bg;
+        document.body.style.backgroundColor = bg;
+        document.body.style.color = dark ? "#f2f2f2" : "#111111";
+
+        const t = a.t == null ? b.t : b.t == null ? a.t : a.t + (b.t - a.t) * f;
+        if (t != null) {
+          const text = hour(t);
+          if (clock.textContent !== text) clock.textContent = text;
+          if (nightClock && nightClock.textContent !== text) nightClock.textContent = text;
+        }
+        placePasses(); // before looking at what is under the header
+
+        // The small clock gives way to the big one.
+        const line = y + vh - 36;
+        const inNight = nightBox && line > nightBox.top && line < nightBox.bottom;
+        clock.classList.toggle("is-on", t != null && line > clockFrom + vh * 0.2 && line < clockTo && !inNight);
+        clock.classList.toggle("on-dark", overDark(clock.offsetLeft + 20, vh - 36, dark));
+
+        if (openCar) panelClose.classList.toggle("on-dark", overDark(window.innerWidth - 50, phone.matches ? 30 : 38, panel._dark));
+
+        const top = hdr.getBoundingClientRect().top + hdr.offsetHeight / 2;
+        hdr.classList.toggle("on-dark", overDark(phone.matches ? 60 : 100, top, dark));
+      }
+
+      function placePasses() {
+        passes.forEach((pass) => {
+          if (reduceMotion.matches) {
+            placePass(pass, 1, 0);
+            return;
+          }
+          const r = pass.box.getBoundingClientRect();
+          if (!r.height || r.bottom < -vh * 0.5 || r.top > vh * 1.5) return;
+          placePass(pass, clamp01(1 - r.top / vh), closeness(clamp01(-r.top / (r.height - vh))));
+        });
+      }
+
+      function clamp01(v) {
+        return Math.min(1, Math.max(0, v));
+      }
+      // 1 close on the car, 0 the whole photo: holds at both ends.
+      function closeness(p) {
+        const t = clamp01((p - 0.08) / 0.72);
+        return 1 - t * t * (3 - 2 * t);
+      }
+
+      const CAR_PC = 0.56; // width of the car up close, as part of the screen's
+      const CAR_PHONE = 0.86;
+      const MAX_ZOOM = 3.4;
+
+      // entered: 0 as the screen starts to show, 1 once it fills it. The car
+      // drives in from the right meanwhile.
+      function placePass({ box, zoom, name, car }, entered, close) {
+        const W = box.clientWidth;
+        const w = zoom.offsetWidth;
+        const h = zoom.offsetHeight;
+        // Up close, the photo fills the screen; not on a phone held upright,
+        // where that would leave only a piece of the car.
+        const fill = phone.matches ? 1 : Math.max(W / w, vh / h);
+        const most = Math.max(fill, Math.min(MAX_ZOOM, ((phone.matches ? CAR_PHONE : CAR_PC) * W) / (car.w * w)));
+        const scale = Math.pow(most, close);
+        // Where the photo goes, along one side: its car at `at`, with no
+        // edge showing if it is large enough, centred otherwise.
+        const place = (size, room, spot, at) =>
+          size <= room ? (room - size) / 2 : Math.min(0, Math.max(room - size, at - spot * size));
+        const nearX = place(w * most, W, car.x, W * (0.5 + 0.22 * (1 - entered)));
+        const nearY = place(h * most, vh, car.y, vh * 0.54);
+        const farX = (W - w) / 2;
+        const farY = (vh - h) / 2;
+        const k = most > 1 ? (scale - 1) / (most - 1) : 0;
+        zoom.style.transform =
+          "translate3d(" + (farX + (nearX - farX) * k) + "px," + (farY + (nearY - farY) * k) + "px,0) scale(" + scale + ")";
+        name.style.right = Math.max(farX, phone.matches ? 20 : 0) + "px";
+        name.style.top = farY + h + 10 + "px";
+        name.style.opacity = clamp01(1 - close * 6);
+      }
+
+      function request() {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(paint);
+      }
+
+      measure();
+      window.addEventListener("scroll", request, { passive: true });
+      window.addEventListener("resize", measure);
+      if (window.ResizeObserver) new ResizeObserver(measure).observe(view);
+
+      // --- a team's link ------------------------------------------------------------------
+      const carAt = () => cars.find((c) => c.id === decodeURIComponent(location.hash.slice(1))) || null;
+      window.addEventListener("popstate", () => {
+        const car = carAt();
+        if (car && car !== openCar) openPanel(car);
+        else if (!car) closePanel();
+      });
+      if (carAt()) openPanel(carAt(), true);
+    </script>
+  </body>
+</html>

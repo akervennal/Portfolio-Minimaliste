@@ -174,7 +174,7 @@ let lbFree = false;
 // The grid stays mounted under the lightbox, so the thumbnail for any
 // index is still on the page; a layout may have reordered it.
 function findThumbImg(index) {
-  return document.querySelector('.grid img[data-lb="' + index + '"]');
+  return document.querySelector('img[data-lb="' + index + '"]');
 }
 
 function lbSliverWidth() {
