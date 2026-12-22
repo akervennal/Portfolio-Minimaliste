@@ -87,12 +87,7 @@
         font-weight: 500;
         letter-spacing: 0.01em;
         color: var(--fg);
-        transition:
-          transform 0.5s var(--ease),
-          color 0.25s linear;
-      }
-      .hdr.is-hidden {
-        transform: translateY(-140%);
+        transition: color 0.25s linear;
       }
 
       /* ============================================================
@@ -563,11 +558,8 @@
       const EASE = 0.085; // per-frame lerp factor — ~600ms to settle at 60fps
       const SETTLED = 0.0015; // below this distance-to-target, snap and stop
 
-      const hdr = document.getElementById("hdr");
       let dirty = true;
       let settling = true; // true while opacity/colour are still easing in
-      let lastY = window.pageYOffset;
-      let hdrHidden = false;
       let lastBg = "";
       let lastFg = "";
       let curLab = null; // displayed (eased) background colour
@@ -645,19 +637,6 @@
                 document.documentElement.style.setProperty("--fg", fg);
               }
             }
-          }
-
-          // --- header hide / show ---------------------------------
-          const dy = y - lastY;
-          if (Math.abs(dy) > 6) {
-            if (dy > 0 && y > 80 && !hdrHidden) {
-              hdrHidden = true;
-              hdr.classList.add("is-hidden");
-            } else if (dy < 0 && hdrHidden) {
-              hdrHidden = false;
-              hdr.classList.remove("is-hidden");
-            }
-            lastY = y;
           }
         }
         requestAnimationFrame(frame);

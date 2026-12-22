@@ -142,13 +142,9 @@
   }
 }
 
-/* The header stays put and menu.js fades it with the scroll, so the
-   pages' own slide-away class is switched off. */
+/* The header stays put: menu.js fades it with the scroll. */
 .hdr {
   transition: color 0.25s linear;
-}
-.hdr.is-hidden {
-  transform: none;
 }
 
 /* iOS Safari paints the status bar solid under a full-width fixed bar

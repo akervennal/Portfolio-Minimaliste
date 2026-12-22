@@ -93,12 +93,7 @@
         /* no background: the soft halo vanishes on white and keeps the
            header readable when a photo scrolls underneath */
         --hdr-halo: drop-shadow(0 0 5px rgba(255, 255, 255, 0.85));
-        transition:
-          transform 0.5s var(--ease),
-          color 0.25s linear;
-      }
-      .hdr.is-hidden {
-        transform: translateY(-140%);
+        transition: color 0.25s linear;
       }
       .hdr > a,
       .hdr > button,
@@ -566,30 +561,6 @@
         else if (y) yearView(y);
         else archiveHomeView();
       }
-
-      // ============================================================
-      // HEADER HIDE ON SCROLL — same behaviour as the other pages
-      // ============================================================
-      const hdr = document.getElementById("hdr");
-      let lastY = window.pageYOffset;
-      let hidden = false;
-      window.addEventListener(
-        "scroll",
-        () => {
-          const y = window.pageYOffset;
-          const dy = y - lastY;
-          if (Math.abs(dy) <= 6) return;
-          if (dy > 0 && y > 80 && !hidden) {
-            hidden = true;
-            hdr.classList.add("is-hidden");
-          } else if (dy < 0 && hidden) {
-            hidden = false;
-            hdr.classList.remove("is-hidden");
-          }
-          lastY = y;
-        },
-        { passive: true },
-      );
 
       document.getElementById("archiveHome").addEventListener("click", (e) => {
         if (!paramsFromURL().y) return; // already home, let it just navigate normally
