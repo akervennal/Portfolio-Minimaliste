@@ -511,13 +511,6 @@
         margin-bottom: 8px;
         background: #fff;
       }
-      .row.click {
-        align-items: center;
-        cursor: pointer;
-      }
-      .row.click:hover {
-        background: var(--soft);
-      }
       .row .grow {
         flex: 1;
         min-width: 0;
@@ -582,8 +575,7 @@
         width: 100%;
         object-fit: cover;
       }
-      .photos .tile,
-      .tile.see {
+      .photos .tile {
         cursor: zoom-in;
       }
       h2 + .help {
@@ -596,25 +588,170 @@
       .fields.duo {
         grid-template-columns: 90px 1fr;
       }
-      /* the home page: single photos two by two, carousels across */
-      .blocks {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-        gap: 8px;
-      }
-      .blocks .row {
-        margin: 0;
-      }
-      .blocks .many {
+      .fields.duo > .wide {
         grid-column: 1 / -1;
       }
-      .blocks .one .photos {
-        flex-wrap: nowrap;
+      /* A page as a storyboard: each block is a small screen, in its
+         colour, with its photo where the site puts it. The open one's
+         settings take a full line under it; dense lets the next screens
+         fill the line it was on. */
+      .story {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+        grid-auto-flow: row dense;
+        gap: 16px 12px;
       }
-      .blocks .one .add {
-        width: 28px;
+      .scr {
         min-width: 0;
         padding: 0;
+        border: 0;
+        background: none;
+        text-align: left;
+        cursor: pointer;
+      }
+      .scr .pane {
+        position: relative;
+        display: grid;
+        place-items: center;
+        aspect-ratio: 16 / 10;
+        overflow: hidden;
+        border-radius: 6px;
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+      }
+      .scr .pane > span {
+        position: absolute;
+        inset: 13% 8%;
+      }
+      .scr img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        pointer-events: none;
+      }
+      /* the next photo of a carousel, at the edge as on the site */
+      .scr .pane > .next {
+        inset: 13% -77% 13% 93%;
+      }
+      .scr .next img {
+        object-position: left;
+      }
+      .scr .pane > .wide {
+        inset: 10% 0;
+      }
+      .scr .wide img,
+      .scr .car img,
+      .scr .half img,
+      .scr .close img {
+        object-fit: cover;
+      }
+      .scr .pane > .car {
+        inset: 0 0 0 22%;
+      }
+      .scr .pane > .close {
+        inset: 0 15% 42%;
+      }
+      .scr .pane > .whole {
+        inset: 61% 15% -20%;
+      }
+      .scr .whole img {
+        height: auto;
+      }
+      .scr .pane > .half {
+        inset: 10% 6% 10% 58%;
+      }
+      .scr .pane > p {
+        position: absolute;
+        inset: 10% 46% 10% 6%;
+        display: grid;
+        align-content: center;
+        overflow: hidden;
+        font-size: 10.5px;
+        line-height: 1.25;
+      }
+      .scr.is-hidden .pane {
+        opacity: 0.45;
+      }
+      .scr small .name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .scr small .switch {
+        margin-left: auto;
+        font-size: 0;
+        gap: 0;
+      }
+      .scr small .switch::before {
+        zoom: 0.8;
+      }
+      .scr small {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .scr small b {
+        color: var(--ink);
+        font-weight: 500;
+      }
+      .scr:hover .pane {
+        outline: 2px solid var(--line);
+        outline-offset: 2px;
+      }
+      .scr.on .pane {
+        outline: 2px solid var(--ink);
+        outline-offset: 2px;
+      }
+      .scr.drop-before,
+      .scr.drop-after {
+        box-shadow: none;
+      }
+      .scr.drop-before .pane {
+        box-shadow: -7px 0 0 -2px var(--accent);
+      }
+      .scr.drop-after .pane {
+        box-shadow: 7px 0 0 -2px var(--accent);
+      }
+      .scr.join .pane {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .scr.new {
+        cursor: default;
+      }
+      .scr.new .pane {
+        align-content: center;
+        gap: 6px;
+        box-shadow: none;
+        border: 1px dashed #bbb;
+      }
+      .scr.new .btn {
+        padding: 5px 10px;
+        font-size: 13.5px;
+      }
+      .scr-open {
+        grid-column: 1 / -1;
+        padding: 14px;
+        border-radius: 9px;
+        background: var(--soft);
+      }
+      .scr-open .add {
+        background: #fff;
+      }
+      .scr-open .tile,
+      .scr-open .add {
+        height: 80px;
+      }
+      .scr-open > .field,
+      .scr-open > .fields {
+        margin: 12px 0 14px;
+      }
+      .story + .story,
+      details .story {
+        margin-top: 12px;
       }
       .tile img {
         display: block;
@@ -1357,7 +1494,7 @@
         } catch {}
         const frame = h("iframe", { title: "Aperçu", style: "opacity:0" });
         frame.addEventListener("load", () => {
-          if (!same) showInPreview(frame);
+          if (!same || (storyAt && view.open != null)) showInPreview(frame);
           else if (y) frame.contentWindow.scrollTo({ top: y, behavior: "instant" });
           setTimeout(() => {
             frame.style.opacity = 1;
@@ -1372,8 +1509,14 @@
       // Brings the part being edited into view.
       function showInPreview(frame = $("stage").lastElementChild) {
         const tab = view.page === "lemans" && LEMANS_TABS.find((t) => t.key === (view.tab || "opening"));
-        if (!tab || !frame) return;
+        if (!frame) return;
         try {
+          const block = storyAt && view.open != null && frame.contentDocument.querySelectorAll(storyAt.at)[storyAt.nth(view.open)];
+          if (block) {
+            const tall = block.offsetHeight > frame.contentWindow.innerHeight;
+            block.scrollIntoView({ block: tall ? "start" : "center", behavior: "instant" });
+          }
+          if (!tab || block) return;
           frame.contentDocument.querySelector(tab.at)?.scrollIntoView({ block: "start", behavior: "instant" });
         } catch {}
       }
@@ -1393,8 +1536,8 @@
           if (!s.groups.some((g) => g.photos.length)) add("La voiture « " + s.model + " » n'a aucune photo.", { page: "model", index });
         });
         ["before", "passages", "after"].forEach((tab) => {
-          const bad = cfg.lemans[tab].find((p) => p.time && !/^([01]?\d|2[0-3])[:h][0-5]\d$/.test(p.time.trim()));
-          if (bad) add("Le Mans : l'heure « " + bad.time + " » doit s'écrire comme 05:21.", { page: "lemans", tab });
+          const open = cfg.lemans[tab].findIndex((p) => p.time && !/^([01]?\d|2[0-3])[:h][0-5]\d$/.test(p.time.trim()));
+          if (open >= 0) add("Le Mans : l'heure « " + cfg.lemans[tab][open].time + " » doit s'écrire comme 05:21.", { page: "lemans", tab, open });
         });
         return out;
       }
@@ -1622,7 +1765,7 @@
 
       // A row of photos. Items are plain paths, or {src, w, h} when
       // `sized` is set, as the automobile page needs them.
-      function photoGrid({ kind, owner, get, set, folder, sized, cover, onCover, addLabel }) {
+      function photoGrid({ kind, owner, get, set, folder, sized, cover, onCover, addLabel, extra }) {
         const srcOf = (item) => (sized ? item.src : item);
         const list = get();
         const addAll = async (srcs) => {
@@ -1647,6 +1790,7 @@
             set(next);
           })],
           onCover && cover !== srcOf(list[index]) && ["Choisir comme couverture", () => commit(() => onCover(srcOf(list[index])))],
+          extra && extra(index),
           ["Retirer du site", () => remove(index)],
         ].filter(Boolean);
         const grid = h("div", { class: "photos" },
@@ -1730,8 +1874,6 @@
         }))));
         return h("div", { class: "swatch" }, input, dots);
       }
-
-      const seeTile = (src) => h("div", { class: "tile see", title: "Agrandir", onclick: () => zoomPhoto([src], 0, () => []) }, photo(src));
 
       // One photo, as large as the screen allows, with what can be done
       // to it. Arrows go through the others.
@@ -1909,6 +2051,137 @@
       }
 
       // --- Accueil ----------------------------------------------------
+      // --- storyboard -------------------------------------------------
+      // The blocks of a page, in order, each drawn as a small screen.
+      // Clicking one opens its settings under it (`settings`), or its own
+      // page (`onOpen`). `at` finds the blocks on the site, for the
+      // preview, and `nth` tells which one it is when some are hidden.
+      let storyAt = null;
+
+      function newScreen(buttons) {
+        return h("div", { class: "scr new" },
+          h("div", { class: "pane" }, buttons.map(([label, act]) => h("button", { class: "btn", onclick: act }, label))),
+        );
+      }
+
+      function storyboard({ kind, get, set, at, nth = (i) => i, show = () => true, first, last, bg, pane, caption, photos, title, removed, settings, onOpen }) {
+        const items = get();
+        const openItem = settings && items[view.open];
+        if (at) storyAt = { at, nth };
+        // The open block stays open wherever it goes.
+        const setItems = (list) => {
+          set(list);
+          if (!settings) return;
+          const to = list.indexOf(openItem);
+          view.open = to < 0 ? null : to;
+        };
+        const without = (item) => setItems(get().filter((o) => o !== item));
+        const setPhotos = (item) => (list) => {
+          if (list.length || !photos.emptyGoes) photos.set(item, list);
+          else without(item);
+        };
+        const toggle = (index) => {
+          view.open = index === view.open ? null : index;
+          render();
+          if (view.open != null) showInPreview();
+          main.querySelector(".scr-open")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        };
+
+        const face = (item, index) => [
+          h("div", { class: "pane", style: "background:" + bg(item) }, pane(item, index)),
+          h("small", null, caption(item, index)),
+        ];
+        const screen = (item, index) => {
+          const act = () => (onOpen ? onOpen(index) : toggle(index));
+          const card = sortable(
+            h("div", {
+              class: "scr" + (item === openItem ? " on" : "") + (item.hidden ? " is-hidden" : ""),
+              "data-block": index,
+              role: "button",
+              tabindex: 0,
+              onclick: act,
+              onkeydown: (e) => e.key === "Enter" && e.target === card && act(),
+            }, face(item, index)),
+            { kind, owner: items, get: () => [...get()], set: setItems, index, axis: "x" },
+          );
+          if (!photos) return card;
+          // A photo of the open block, dropped on another one, joins it.
+          const joins = () => drag && drag.kind === photos.kind && drag.owner !== item;
+          card.addEventListener("dragover", (e) => {
+            if (!joins()) return;
+            e.preventDefault();
+            card.classList.add("join");
+          });
+          card.addEventListener("dragleave", () => card.classList.remove("join"));
+          card.addEventListener("drop", (e) => {
+            if (!joins()) return;
+            e.preventDefault();
+            const list = () => [...photos.get(item)];
+            moveItem({ kind: photos.kind, owner: item, get: list, set: setPhotos(item) }, list().length);
+          });
+          fileDrop(card, async (files) => {
+            const added = [];
+            for (const src of await importFiles(photos.folder, files)) added.push(photos.sized ? await sizeOf(src) : src);
+            if (added.length) commit(() => photos.set(item, [...photos.get(item), ...added]));
+          });
+          return card;
+        };
+
+        const panel = (item, index, card) => {
+          const { actions, body } = settings(item, index, {
+            setItems,
+            moveTo: (to) => {
+              commit(() => {
+                const list = [...get()];
+                list.splice(index, 1);
+                list.splice(to, 0, item);
+                setItems(list);
+              });
+              main.querySelector(".scr.on")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+            },
+            grid: (more) => photoGrid({
+              kind: photos.kind,
+              owner: item,
+              folder: photos.folder,
+              sized: photos.sized,
+              get: () => [...photos.get(item)],
+              set: setPhotos(item),
+              ...more,
+            }),
+          });
+          const box = h("div", { class: "scr-open" },
+            h("div", { class: "head" },
+              h("b", { style: "font-weight:500" }, title(item, index)),
+              h("span", { class: "spacer" }),
+              actions,
+              h("button", {
+                class: "btn danger",
+                title: "Les fichiers restent sur ton PC",
+                onclick: () => {
+                  commit(() => without(item));
+                  toast(removed, { undo: true });
+                },
+              }, "Retirer"),
+              h("button", { class: "link", title: "Fermer", onclick: () => toggle(index) }, "×"),
+            ),
+            body,
+          );
+          // What is typed shows on the small screen right away.
+          box.addEventListener("input", () => card.replaceChildren(...h("div", null, face(item, index)).childNodes));
+          return box;
+        };
+
+        return h("div", { class: "story", style: "margin-top:16px" },
+          first,
+          items.map((item, index) => {
+            if (!show(item)) return null;
+            const card = screen(item, index);
+            return [card, item === openItem && panel(item, index, card)];
+          }),
+          last,
+        );
+      }
+
       const HOME_FOLDER = "images/showcase";
 
       function blockPhotos(e) {
@@ -1927,59 +2200,63 @@
       }
 
       function pageHome() {
-        const blocks = () => [...cfg.sequence];
-        const setBlocks = (list) => (cfg.sequence = list);
+        const add = (together) => () => pickPhotos({ folder: HOME_FOLDER }).then((s) => addBlocks(s, together));
         const addBlocks = (srcs, together) => {
           if (!srcs.length) return;
           commit(() => {
-            const groups = together ? [srcs] : srcs.map((s) => [s]);
-            groups.forEach((photos) => {
+            const blocks = (together ? [srcs] : srcs.map((s) => [s])).map((photos) => {
               const e = { bg: "#ffffff" };
               setBlockPhotos(e, photos);
-              cfg.sequence.unshift(e);
+              return e;
             });
+            cfg.sequence = [...blocks, ...cfg.sequence];
+            view.open = 0;
           });
+          showInPreview();
         };
+        const adder = newScreen([["+ Photo seule", add(false)], ["+ Carrousel", add(true)]]);
+        fileDrop(adder, async (files) => addBlocks(await importFiles(HOME_FOLDER, files), false));
+
         return [
           h("h2", null, "Accueil"),
-          h("p", { class: "help" }, "Le défilé de la page principale, de haut en bas. Un bloc d'une photo l'affiche seule, plusieurs photos font un carrousel. La couleur est celle du fond derrière le bloc."),
-          h("div", { class: "foot", style: "margin-bottom:14px" },
-            h("button", { class: "btn primary", onclick: () => pickPhotos({ folder: HOME_FOLDER }).then((s) => addBlocks(s, false)) }, "+ Photos seules"),
-            h("button", { class: "btn", onclick: () => pickPhotos({ folder: HOME_FOLDER }).then((s) => addBlocks(s, true)) }, "+ Carrousel"),
-          ),
-          h("div", { class: "blocks" }, cfg.sequence.map((entry, index) => {
-            const handle = grip();
-            const alone = blockPhotos(entry).length === 1;
-            return sortable(
-              h("div", { class: "row " + (alone ? "one" : "many") },
-                handle,
-                h("span", { class: "num" }, index + 1),
-                colour(entry, "bg", blockPhotos(entry)[0]),
-                h("div", { class: "grow" },
-                  photoGrid({
-                    kind: "home",
-                    owner: entry,
-                    folder: HOME_FOLDER,
-                    addLabel: alone ? "+" : "",
-                    get: () => blockPhotos(entry),
-                    set: (list) => {
-                      if (list.length) setBlockPhotos(entry, list);
-                      else cfg.sequence.splice(cfg.sequence.indexOf(entry), 1);
-                    },
+          h("p", { class: "help" }, "La page dans son ordre, de gauche à droite puis ligne par ligne. Glisse un bloc pour le déplacer, clique dessus pour changer sa couleur et ses photos."),
+          storyboard({
+            kind: "block",
+            get: () => cfg.sequence,
+            set: (list) => (cfg.sequence = list),
+            at: ".slot",
+            first: adder,
+            bg: (e) => e.bg,
+            pane: (e) => {
+              const [one, two] = blockPhotos(e);
+              return [one && h("span", null, photo(one)), two && h("span", { class: "next" }, photo(two))];
+            },
+            caption: (e, i) => {
+              const n = blockPhotos(e).length;
+              return [h("b", null, i + 1), n > 1 && "Carrousel · " + n + " photos"];
+            },
+            photos: { kind: "home", folder: HOME_FOLDER, get: blockPhotos, set: setBlockPhotos, emptyGoes: true },
+            title: (e, i) => "Bloc " + (i + 1) + (blockPhotos(e).length > 1 ? " · Carrousel de " + blockPhotos(e).length + " photos" : " · Photo seule"),
+            removed: "Bloc retiré",
+            settings: (entry, index, { grid, setItems, moveTo }) => {
+              const photos = blockPhotos(entry);
+              return {
+                actions: [index > 0 && h("button", { class: "btn", onclick: () => moveTo(0) }, "Mettre en premier")],
+                body: [
+                  labelled("Couleur de fond", colour(entry, "bg", photos[0])),
+                  grid({
+                    addLabel: photos.length > 1 ? "+ Ajouter" : "+ En faire un carrousel",
+                    extra: (i) => photos.length > 1 && ["Sortir du carrousel", () => commit(() => {
+                      setBlockPhotos(entry, photos.filter((_, k) => k !== i));
+                      const list = [...cfg.sequence];
+                      list.splice(index + 1, 0, { bg: entry.bg, type: "single", src: photos[i] });
+                      setItems(list);
+                    })],
                   }),
-                ),
-                index > 0 && h("button", {
-                  class: "link",
-                  title: "Mettre tout en haut",
-                  onclick: () => commit(() => {
-                    cfg.sequence.splice(index, 1);
-                    cfg.sequence.unshift(entry);
-                  }),
-                }, "↑"),
-              ),
-              { kind: "block", owner: cfg.sequence, get: blocks, set: setBlocks, index, handle, axis: alone ? "x" : "" },
-            );
-          })),
+                ],
+              };
+            },
+          }),
         ];
       }
 
@@ -2215,39 +2492,33 @@
       let showHidden = false;
 
       function pageAuto() {
-        const list = () => [...cfg.auto.series];
         const hidden = cfg.auto.series.filter((s) => s.hidden).length;
-        const rowsOf = (test) => cfg.auto.series.map((s, index) => {
-          if (!test(s)) return null;
-          const handle = grip();
-          const cover = coverSrc(s);
-          return sortable(
-            h("div", { class: "row click" + (s.hidden ? " is-hidden" : ""), onclick: () => go({ page: "model", index }) },
-              handle,
-              h("div", { class: "tile" }, cover && photo(cover)),
-              h("div", { class: "grow" },
-                h("div", { style: "font-size:17px;font-weight:500" }, s.model),
-                h("small", { style: "color:var(--muted)" }, plural(s.groups.reduce((n, g) => n + g.photos.length, 0), "photo")),
-              ),
-              hideButton(s),
-              h("span", { style: "width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:" + s.color }),
-            ),
-            { kind: "model", owner: cfg.auto, get: list, set: (l) => (cfg.auto.series = l), index, handle },
-          );
+        const board = (show, last) => storyboard({
+          kind: "model",
+          get: () => cfg.auto.series,
+          set: (list) => (cfg.auto.series = list),
+          show,
+          last,
+          bg: (s) => s.color,
+          pane: (s) => coverSrc(s) && h("span", null, photo(coverSrc(s))),
+          caption: (s) => [
+            h("b", { class: "name" }, s.model || "Sans nom"),
+            s.groups.reduce((n, g) => n + g.photos.length, 0),
+            hideButton(s),
+          ],
+          onOpen: (index) => go({ page: "model", index }),
         });
         return [
           h("div", { class: "head" },
             h("h2", null, "Automobile"),
-            h("span", { class: "spacer" }),
-            h("button", { class: "btn primary", onclick: newModel }, "+ Nouvelle voiture"),
           ),
           openingEditor(),
           h("h3", null, "Voitures"),
-          h("p", { class: "help" }, "Une ligne par voiture, dans l'ordre de la page. Clique pour modifier ses photos. Une voiture masquée reste ici mais n'apparaît plus sur le site."),
-          rowsOf((s) => !s.hidden),
+          h("p", { class: "help" }, "Dans l'ordre de la page, chacune sur sa couleur. Glisse pour déplacer, clique pour modifier ses photos. L'interrupteur la retire du site sans rien supprimer."),
+          board((s) => !s.hidden, newScreen([["+ Nouvelle voiture", newModel]])),
           hidden > 0 && h("details", { open: showHidden, ontoggle: (e) => (showHidden = e.target.open) },
             h("summary", null, plural(hidden, "voiture") + " masquée" + (hidden > 1 ? "s" : "")),
-            rowsOf((s) => s.hidden),
+            board((s) => s.hidden),
           ),
         ];
       }
@@ -2325,42 +2596,45 @@
       // Photos with an hour and a background.
       function timedPhotos(key) {
         const lm = cfg.lemans;
-        return [
-          lm[key].map((p, index) => {
-            const handle = grip();
-            return sortable(
-              h("div", { class: "row" },
-                handle,
-                colour(p, "color", p.src),
-                seeTile(p.src),
-                h("div", { class: "grow fields duo" },
-                  field("Heure", p, "time", { placeholder: "05:21" }),
-                  h("div", { class: "field" }, h("span", null, "Taille"), h("div", { class: "seg" },
-                    ["Par deux", "Grande"].map((name, big) => h("button", {
-                      class: !!p.full === !!big ? "on" : "",
-                      onclick: () => !!p.full !== !!big && commit(() => {
-                        if (big) p.full = true;
-                        else delete p.full;
-                      }),
-                    }, name)),
-                  )),
-                ),
-                h("button", { class: "link", title: "Retirer du site (le fichier reste sur ton PC)", onclick: () => {
-                  commit(() => lm[key].splice(index, 1));
-                  toast("Photo retirée", { undo: true });
-                } }, "×"),
-              ),
-              { kind: "timed", owner: lm[key], get: () => [...lm[key]], set: (l) => (lm[key] = l), index, handle },
-            );
+        const addPhotos = async () => {
+          const added = [];
+          for (const src of await pickPhotos({ folder: LEMANS_FOLDER })) added.push(await sizeOf(src));
+          if (!added.length) return;
+          const last = lm[key].at(-1) || {};
+          commit(() => {
+            view.open = cfg.lemans[key].length;
+            cfg.lemans[key].push(...added.map((p) => ({ ...p, time: last.time || "", color: last.color || "#ffffff" })));
+          });
+          showInPreview();
+        };
+        return storyboard({
+          kind: "timed",
+          get: () => cfg.lemans[key],
+          set: (list) => (cfg.lemans[key] = list),
+          at: key === "before" ? ".scene .shot" : ".passages ~ .scene .shot",
+          last: newScreen([["+ Photos", addPhotos]]),
+          bg: (p) => p.color,
+          pane: (p) => h("span", { class: p.full ? "wide" : "" }, photo(p.src)),
+          caption: (p) => [h("b", null, p.time || "—"), p.full ? "Grande" : "Par deux"],
+          title: (p) => "Photo de " + (p.time || "—"),
+          removed: "Photo retirée",
+          settings: (p) => ({
+            actions: [h("button", { class: "btn", onclick: () => zoomPhoto([p.src], 0, () => []) }, "Agrandir")],
+            body: h("div", { class: "fields duo" },
+              field("Heure", p, "time", { placeholder: "05:21" }),
+              h("div", { class: "field" }, h("span", null, "Taille"), h("div", { class: "seg" },
+                ["Par deux", "Grande"].map((name, big) => h("button", {
+                  class: !!p.full === !!big ? "on" : "",
+                  onclick: () => !!p.full !== !!big && commit(() => {
+                    if (big) p.full = true;
+                    else delete p.full;
+                  }),
+                }, name)),
+              )),
+              h("div", { class: "wide" }, labelled("Couleur de fond", colour(p, "color", p.src))),
+            ),
           }),
-          h("button", { class: "btn", onclick: async () => {
-            const added = [];
-            for (const src of await pickPhotos({ folder: LEMANS_FOLDER })) added.push(await sizeOf(src));
-            if (!added.length) return;
-            const last = lm[key].at(-1) || {};
-            commit(() => cfg.lemans[key].push(...added.map((p) => ({ ...p, time: last.time || "", color: last.color || "#ffffff" }))));
-          } }, "+ Photos"),
-        ];
+        });
       }
 
       // Each passage opens on the car up close: a box drawn around it says
@@ -2407,7 +2681,8 @@
         const base = decode(src.split("/").pop());
         passage.close = { src: await put(closeBlob, base.replace(/\.\w+$/, "-tel.jpg")), x: closeX };
         const last = cfg.lemans.passages.at(-1) || {};
-        commit(() => cfg.lemans.passages.push({ ...passage, time: last.time || "", color: last.color || "#ffffff", model: "", number: "" }));
+        commit(() => (view.open = cfg.lemans.passages.push({ ...passage, time: last.time || "", color: last.color || "#ffffff", model: "", number: "" }) - 1));
+        showInPreview();
       }
 
       // Resolves with the box, in the photo's own pixels.
@@ -2495,68 +2770,65 @@
           ],
           passages: () => [
             h("p", { class: "help" }, "Un gros plan sur la voiture, et la photo entière en dessous. Pour en ajouter une, prends la photo en taille réelle, telle que Lightroom l'exporte, au format paysage."),
-            lm.passages.map((p, index) => {
-              const handle = grip();
-              return sortable(
-                h("div", { class: "row" },
-                  handle,
-                  colour(p, "color", p.src),
-                  seeTile(p.src),
-                  h("div", { class: "grow fields trio" },
+            storyboard({
+              kind: "passage",
+              get: () => cfg.lemans.passages,
+              set: (list) => (cfg.lemans.passages = list),
+              at: ".duo",
+              last: newScreen([["+ Passage", () => newPassage().catch((e) => toast("Ajout impossible : " + e.message, { error: true }))]]),
+              bg: (p) => p.color,
+              pane: (p) => [
+                h("span", { class: "close" }, photo(p.close ? p.close.src : p.src)),
+                h("span", { class: "whole" }, photo(p.src)),
+              ],
+              caption: (p) => [h("b", null, p.time || "—"), h("span", { class: "name" }, [p.model, p.number].filter(Boolean).join(" "))],
+              title: (p) => p.model || "Passage",
+              removed: "Passage retiré",
+              settings: (p) => ({
+                actions: [h("button", { class: "btn", onclick: () => zoomPhoto([p.close?.src, p.src].filter(Boolean), 0, () => []) }, "Agrandir")],
+                body: [
+                  h("div", { class: "fields trio" },
                     field("Voiture", p, "model"),
                     field("Numéro", p, "number"),
                     field("Heure", p, "time", { placeholder: "05:21" }),
                   ),
-                  h("button", { class: "link", title: "Retirer du site (le fichier reste sur ton PC)", onclick: () => {
-                    commit(() => lm.passages.splice(index, 1));
-                    toast("Passage retiré", { undo: true });
-                  } }, "×"),
-                ),
-                { kind: "passage", owner: lm, get: () => [...lm.passages], set: (l) => (lm.passages = l), index, handle },
-              );
+                  labelled("Couleur de fond", colour(p, "color", p.src)),
+                ],
+              }),
             }),
-            h("button", { class: "btn", onclick: () => newPassage().catch((e) => toast("Ajout impossible : " + e.message, { error: true })) }, "+ Passage"),
           ],
           after: () => timedPhotos("after"),
           cars: () => [
             h("p", { class: "help" }, "« Copier le lien » donne l'adresse qui ouvre la page directement sur cette voiture, à mettre dans un mail. Changer le nom d'une voiture change son lien : ceux déjà envoyés ne l'ouvriraient plus."),
-            lm.cars.map((c, index) => {
-              const handle = grip();
-              return sortable(
-                h("div", { class: "row" + (c.hidden ? " is-hidden" : "") },
-                  handle,
-                  colour(c, "color", c.photos[0]?.src),
-                  h("div", { class: "grow" },
-                    h("div", { class: "fields", style: "margin-bottom:8px" },
-                      field("Voiture", c, "model"),
-                      field("Numéros", c, "numbers"),
-                    ),
-                    photoGrid({
-                      kind: "lemans-car",
-                      owner: c,
-                      sized: true,
-                      folder: LEMANS_FOLDER,
-                      get: () => [...c.photos],
-                      set: (list) => (c.photos = list),
-                    }),
-                    h("div", { class: "foot", style: "margin-top:8px" },
-                      hideButton(c),
-                      h("button", { class: "btn", onclick: async () => {
-                        const url = SITE_URL + "lemans.html#" + slugify(c.model);
-                        await navigator.clipboard.writeText(url);
-                        toast("Lien copié : " + url);
-                      } }, "Copier le lien"),
-                    ),
+            storyboard({
+              kind: "lemans-line",
+              get: () => cfg.lemans.cars,
+              set: (list) => (cfg.lemans.cars = list),
+              at: ".cars .card",
+              nth: (i) => (cfg.lemans.cars[i]?.hidden ? -1 : cfg.lemans.cars.slice(0, i).filter((c) => !c.hidden).length),
+              last: newScreen([["+ Voiture", () => commit(() => (view.open = cfg.lemans.cars.push({ model: "", numbers: "", color: "#dddddd", photos: [] }) - 1))]]),
+              bg: (c) => c.color,
+              pane: (c) => c.photos[0] && h("span", null, photo(c.photos[0].src)),
+              caption: (c) => [h("b", { class: "name" }, c.model || "Sans nom"), c.photos.length, hideButton(c)],
+              photos: { kind: "lemans-car", folder: LEMANS_FOLDER, sized: true, get: (c) => c.photos, set: (c, list) => (c.photos = list) },
+              title: (c) => c.model || "Nouvelle voiture",
+              removed: "Voiture retirée",
+              settings: (c, index, { grid }) => ({
+                actions: [h("button", { class: "btn", onclick: async () => {
+                  const url = SITE_URL + "lemans.html#" + slugify(c.model);
+                  await navigator.clipboard.writeText(url);
+                  toast("Lien copié : " + url);
+                } }, "Copier le lien")],
+                body: [
+                  h("div", { class: "fields" },
+                    field("Voiture", c, "model"),
+                    field("Numéros", c, "numbers"),
+                    labelled("Couleur", colour(c, "color", c.photos[0]?.src)),
                   ),
-                  h("button", { class: "link", title: "Supprimer cette voiture", onclick: () => {
-                    commit(() => lm.cars.splice(index, 1));
-                    toast("Voiture supprimée", { undo: true });
-                  } }, "×"),
-                ),
-                { kind: "lemans-line", owner: lm, get: () => [...lm.cars], set: (l) => (lm.cars = l), index, handle },
-              );
+                  grid(),
+                ],
+              }),
             }),
-            h("button", { class: "btn", onclick: () => commit(() => lm.cars.push({ model: "", numbers: "", color: "#dddddd", photos: [] })) }, "+ Voiture"),
           ],
         };
         return [
@@ -2593,36 +2865,32 @@
           h("h2", null, "À propos"),
           h("h3", null, "Récit"),
           h("p", { class: "help" }, "Chaque bloc a son texte, sa photo et sa couleur de fond. Sur PC, la photo reste affichée tant que le bloc suivant garde la même : en en changeant, elle se fond dans la nouvelle, et un texte court s'affiche plus grand. Sur téléphone, chaque bloc occupe un écran."),
-          story.map((scene, index) => {
-            const handle = grip();
-            return sortable(
-              h("div", { class: "row" },
-                handle,
-                colour(scene, "color", scene.photo),
-                h("div", { class: "grow" },
-                  bindEdit(h("textarea", { class: "inline", rows: 4, style: "width:100%" }), () => scene.text, (v) => (scene.text = v)),
-                  h("div", { style: "display:flex;gap:8px;align-items:center;margin-top:6px" },
-                    bindEdit(
-                      h("input", { class: "inline", placeholder: "Mot en couleur (facultatif)", style: "flex:1" }),
-                      () => scene.highlight || "",
-                      (v) => (scene.highlight = v),
-                    ),
-                    colour(scene, "highlightColor"),
-                  ),
+          storyboard({
+            kind: "scene",
+            get: () => about.story,
+            set: (list) => (about.story = list),
+            at: ".scene",
+            last: newScreen([["+ Bloc de texte", () => commit(() => (view.open = story.push({ text: "", photo: story.at(-1)?.photo || "", color: "#ffffff" }) - 1))]]),
+            bg: (s) => s.color,
+            pane: (s) => [
+              h("p", { style: "color:" + inkOn(s.color) }, s.text.length > 90 ? s.text.slice(0, 90) + "…" : s.text),
+              s.photo && h("span", { class: "half" }, photo(s.photo)),
+            ],
+            caption: (s, i) => h("b", null, i + 1),
+            title: (s, i) => "Bloc " + (i + 1),
+            removed: "Bloc retiré",
+            settings: (s) => ({
+              actions: [h("button", { class: "btn", onclick: () => choosePhoto(s, "photo") }, "Changer la photo")],
+              body: [
+                field("Texte", s, "text", { long: true }),
+                h("div", { class: "fields" },
+                  field("Mot en couleur (facultatif)", s, "highlight"),
+                  labelled("Couleur du mot", colour(s, "highlightColor", s.photo)),
+                  labelled("Couleur de fond", colour(s, "color", s.photo)),
                 ),
-                h("div", { class: "tile" },
-                  scene.photo && photo(scene.photo),
-                  h("button", { class: "x", title: "Changer la photo", onclick: () => choosePhoto(scene, "photo") }, "✎"),
-                ),
-                h("button", { class: "link", title: "Supprimer", onclick: () => commit(() => story.splice(index, 1)) }, "×"),
-              ),
-              { kind: "scene", owner: about, get: () => [...story], set: (l) => (about.story = l), index, handle },
-            );
+              ],
+            }),
           }),
-          h("button", {
-            class: "btn",
-            onclick: () => commit(() => story.push({ text: "", photo: story.at(-1)?.photo || "", color: "#ffffff" })),
-          }, "+ Bloc de texte"),
           h("h3", null, "Citation"),
           h("div", { class: "fields" },
             field("Citation", about, "quote", { long: true }),
@@ -2759,6 +3027,7 @@
             ),
           ),
         );
+        storyAt = null;
         main.replaceChildren(h("div", { class: "page" }, PAGES[view.page]()));
         main.scrollTop = y;
         refreshBar();
