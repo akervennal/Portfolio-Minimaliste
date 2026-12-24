@@ -324,12 +324,6 @@ a.yr-head:hover .yr-meta {
 .lb-fig .specs {
   gap: 2px 14px;
   font-size: 11px;
-  opacity: 0;
-  transition: opacity 0.4s var(--ease);
-}
-/* only the centred photo's sheet: not the neighbours' at the edges */
-.lb-fig.is-current .specs {
-  opacity: 1;
 }
 .lb-fig .specs dt {
   font-size: 10px;

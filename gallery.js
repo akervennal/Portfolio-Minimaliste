@@ -156,9 +156,6 @@ function fillSpecs(dl, info) {
 
 function lbUpdateMeta() {
   lbCounter.textContent = lbIndex + 1 + " / " + lbPhotos.length;
-  // Strip: only the centred photo shows its sheet, not the neighbours
-  // peeking in at the edges.
-  if (lbFree) lbItems.forEach((img, k) => img.parentElement.classList.toggle("is-current", k === lbIndex));
 }
 
 // Strip: each photo's slot, all the same width, is what gets centred.
