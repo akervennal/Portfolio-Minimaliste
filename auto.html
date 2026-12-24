@@ -163,17 +163,28 @@
         outline: 3px solid currentColor;
         outline-offset: -6px;
       }
-      /* one title over every band, inked for the colour under each letter */
-      .opening h1 {
+      /* one title over every band, inked for the colour under each letter;
+         on a phone each band carries its own copy (.ink), see foldBands() */
+      .opening h1,
+      .ink b {
         position: absolute;
         z-index: 1;
         font-weight: 500;
         letter-spacing: -0.045em;
         line-height: 1;
         white-space: nowrap;
+        pointer-events: none;
+      }
+      .opening h1 {
         -webkit-text-fill-color: transparent;
         -webkit-background-clip: text;
         background-clip: text;
+      }
+      .ink {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
         pointer-events: none;
       }
       .index {
@@ -413,9 +424,24 @@
           font-size: 15px;
         }
         /* read from bottom to top, down the side of the photos */
-        .opening h1 {
+        .opening h1,
+        .ink b {
           writing-mode: vertical-rl;
           transform: rotate(180deg);
+        }
+        /* Scrolling only slides these layers, painted once. */
+        .band,
+        .ink {
+          will-change: transform;
+        }
+        /* All folded, the band lets the page's own colour through: the car
+           below may have another one. */
+        .opening.is-folded .band {
+          background: none !important;
+          color: inherit !important;
+        }
+        .opening.is-folded .band:not(.is-chosen) {
+          visibility: hidden;
         }
         .band span {
           display: none;
@@ -844,7 +870,7 @@
           a.style.color = dark ? "#f2f2f2" : "#111111";
           const img = el("img");
           img.alt = "";
-          img.src = s.cover;
+          if (!phone.matches) img.src = s.cover; // on a phone, see layFold()
           a.append(img, el("span", "", s.model));
           a.addEventListener("click", (e) => {
             e.preventDefault();
@@ -855,7 +881,7 @@
           a.addEventListener("focus", () => a.matches(":focus-visible") && pointAt(i));
           a.addEventListener("blur", () => pointAt(-1));
           box.appendChild(a);
-          return { a, img, name: a.lastChild, color: s.color, lab, dark, share: 1 / shown.length, goal: 1 / shown.length };
+          return { a, img, name: a.lastChild, cover: s.cover, color: s.color, lab, dark, share: 1 / shown.length, goal: 1 / shown.length };
         });
         box.addEventListener("pointerleave", () => pointAt(-1));
         // The page's name is the menu's.
@@ -887,6 +913,7 @@
         const H = box.clientHeight;
         const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--gap"));
         const top = hdr.offsetTop + hdr.offsetHeight + (phone.matches ? 18 : 0);
+        if (opening.folds && !phone.matches) unfold();
         title.style.fontSize = "100px";
         const long = phone.matches ? title.offsetHeight : title.offsetWidth;
         let size;
@@ -899,7 +926,7 @@
           title.style.fontSize = font + "px";
           Object.assign(title.style, { left: (side - font) / 2 + "px", bottom: "14px", top: "" });
           size = { W, H, length: H, top, photoW, photoH, font, titleAt: H - 14 - title.offsetHeight, titleLong: title.offsetHeight };
-          bands.forEach(({ img }) => Object.assign(img.style, { left: side + "px", width: photoW + "px", height: photoH + "px" }));
+          layFold(size, side);
         } else {
           const font = Math.min((100 * (W - 2 * gap)) / long, H * 0.4);
           title.style.fontSize = font + "px";
@@ -930,44 +957,154 @@
         const frames = Math.min(now - opening.last, 34) / FRAME_MS;
         opening.last = now;
         const ease = reduceMotion.matches ? 1 : 1 - Math.pow(1 - OPEN_EASE, frames);
-        const away = Math.min(1, Math.max(0, window.pageYOffset / (size.H * 0.55)));
+        const away = Math.min(1, Math.max(0, window.pageYOffset / (size.H * FOLD)));
         const spread = away * away * (3 - 2 * away);
-        const line = phone.matches;
-        const strip = line ? size.top : 0; // the first band's extra, under the header
         let settling = false;
-        let at = 0;
-        const stops = [];
-        bands.forEach((b, i) => {
+        bands.forEach((b) => {
           b.share += (b.goal - b.share) * ease;
           if (Math.abs(b.goal - b.share) < 0.0004) b.share = b.goal;
           else settling = true;
-          const rest = b.share * (size.length - strip) + (i ? 0 : strip);
+        });
+        if (settling) drawSoon();
+        if (phone.matches) {
+          foldBands(spread, settling);
+          return;
+        }
+        let at = 0;
+        const stops = [];
+        bands.forEach((b, i) => {
+          const rest = b.share * size.length;
           const long = rest + ((i === chosen ? size.length : 0) - rest) * spread;
           // Rounded edges, one past the next: no line of page between two.
           const from = Math.round(at);
           at += long;
           const to = i === bands.length - 1 ? size.length : Math.round(at);
-          if (line) {
-            b.a.style.transform = "translateY(" + from + "px)";
-            b.a.style.height = to - from + "px";
-            b.img.style.top = (i ? 0 : strip) + "px";
-          } else {
-            b.a.style.transform = "translateX(" + from + "px)";
-            b.a.style.width = to - from + "px";
-            b.img.style.left = Math.min(0, (to - from - size.photoW) / 2) + "px";
-            // Each colour comes down over its photo like a blind: the same
-            // photo is the first thing in the list below.
-            b.img.style.clipPath = spread ? "inset(" + spread * 100 + "% 0 0)" : "";
-          }
+          b.a.style.transform = "translateX(" + from + "px)";
+          b.a.style.width = to - from + "px";
+          b.img.style.left = Math.min(0, (to - from - size.photoW) / 2) + "px";
+          // Each colour comes down over its photo like a blind: the same
+          // photo is the first thing in the list below.
+          b.img.style.clipPath = spread ? "inset(" + spread * 100 + "% 0 0)" : "";
           // All done, the band lets the page's own colour through: the car
           // below may have another one.
           b.a.style.backgroundColor = spread < 1 ? b.color : "transparent";
           const ink = spread < 1 ? (b.dark ? "#f2f2f2" : "#111111") : "currentColor";
           stops.push(ink + " " + (from - size.titleAt) + "px", ink + " " + (to - size.titleAt) + "px");
         });
-        // Turned upside down on a phone, the title counts from its other end.
-        title.style.backgroundImage = "linear-gradient(" + (line ? "to top" : "to right") + ", " + stops.join(", ") + ")";
-        if (settling) drawSoon();
+        title.style.backgroundImage = "linear-gradient(to right, " + stops.join(", ") + ")";
+      }
+
+      // --- opening, on a phone -------------------------------------------
+      // Safari scrolls on one thread and runs this script on another: if a
+      // frame has to lay out and repaint the bands, the fold lags behind the
+      // finger. So nothing here changes size on the way down. Each band is
+      // as tall as it will ever need to be and lies over the one before;
+      // sliding it is enough to fold that one away. Its copy of the title
+      // slides back by as much, and so stays put.
+      const FOLD = 0.55; // how much of the opening's height the fold takes
+      // The browser then slides them with the scroll by itself, where it can
+      // (Safari 26, Chrome); elsewhere foldBands() does at each frame.
+      let SCROLL_DRIVEN = typeof ScrollTimeline === "function" && "rangeStart" in Animation.prototype;
+      const scrollLine = SCROLL_DRIVEN ? new ScrollTimeline({ source: document.documentElement }) : null;
+      const slide = (y) => "translate3d(0, " + y + "px, 0)";
+
+      function layFold(size, side) {
+        const { bands, title } = opening;
+        const { H, top, photoW, photoH, font } = size;
+        // The small copy is enough, unless the photo is shown much larger.
+        const small = Math.max(photoW, photoH * 1.5) * devicePixelRatio <= THUMB_W * 1.35;
+        title.style.backgroundImage = "";
+        bands.forEach((b, i) => {
+          if (!b.ink) {
+            b.ink = el("div", "ink");
+            b.ink.setAttribute("aria-hidden", "true");
+            b.ink.appendChild(el("b", "", title.textContent));
+            b.a.appendChild(b.ink);
+            Object.assign(b.a.style, { width: "", backgroundColor: b.color });
+            b.img.style.clipPath = "";
+          }
+          if (!small && b.img.getAttribute("src") !== b.cover) b.img.src = b.cover;
+          else if (!b.img.getAttribute("src")) setThumb(b.img, b.cover);
+          // The photos start under the header, on the first colour.
+          Object.assign(b.img.style, { top: (i ? 0 : top) + "px", left: side + "px", width: photoW + "px", height: photoH + "px" });
+          b.ink.style.height = H + "px";
+          Object.assign(b.ink.firstChild.style, { fontSize: font + "px", left: title.style.left, bottom: title.style.bottom });
+        });
+        undrive();
+        opening.folds = true;
+        opening.shape = "";
+      }
+
+      // Turned on its side, a phone gets the big screen's layout.
+      function unfold() {
+        undrive();
+        opening.box.classList.remove("is-folded");
+        opening.bands.forEach((b) => {
+          b.ink.remove();
+          b.ink = null;
+          b.a.style.height = "";
+          b.a.classList.remove("is-chosen");
+          b.img.src = b.cover;
+        });
+        opening.folds = false;
+      }
+
+      function undrive() {
+        opening.bands.forEach((b) => {
+          (b.slides || []).forEach((s) => s.cancel());
+          b.slides = null;
+        });
+        opening.driven = "";
+      }
+
+      function foldBands(spread, settling) {
+        const { box, bands, size, home, chosen } = opening;
+        // A little after the end of the fold, so that a quick way back up
+        // never shows it.
+        box.classList.toggle("is-folded", window.pageYOffset >= size.H * (FOLD + 0.05));
+        // What the browser's own slides depend on: the same, they go on.
+        const shape = chosen + " " + size.H + " " + size.top;
+        const key = SCROLL_DRIVEN && !settling ? shape : "";
+        if (key && key === opening.driven) return;
+        if (opening.driven) undrive();
+        if (shape !== opening.shape) {
+          opening.shape = shape;
+          bands.forEach((b, i) => {
+            b.a.classList.toggle("is-chosen", i === chosen);
+            // Two of them end up, or start, with the whole screen.
+            const most = Math.ceil(b.goal * (size.H - size.top)) + (i ? 0 : size.top) + 2;
+            b.a.style.height = (i === chosen || i === home ? size.H : most) + "px";
+          });
+        }
+        let at = 0;
+        bands.forEach((b, i) => {
+          const rest = at;
+          const end = i > chosen ? size.H : 0;
+          const long = b.share * (size.H - size.top) + (i ? 0 : size.top);
+          at += long;
+          const y = Math.round(rest + (end - rest) * spread);
+          b.a.style.transform = slide(y);
+          b.ink.style.transform = slide(-y);
+          if (!key) return;
+          // This curve is `spread`'s.
+          const options = {
+            timeline: scrollLine,
+            rangeStart: "0px",
+            rangeEnd: size.H * FOLD + "px",
+            easing: "cubic-bezier(0.333333, 0, 0.666667, 1)",
+            fill: "both",
+          };
+          const from = Math.round(rest);
+          b.slides = [];
+          try {
+            b.slides.push(b.a.animate([{ transform: slide(from) }, { transform: slide(end) }], options));
+            b.slides.push(b.ink.animate([{ transform: slide(-from) }, { transform: slide(-end) }], options));
+          } catch {
+            SCROLL_DRIVEN = false; // not quite supported: frame by frame
+          }
+        });
+        if (key && !SCROLL_DRIVEN) undrive();
+        else opening.driven = key;
       }
 
       function scrollOpening() {
@@ -1004,7 +1141,18 @@
       }
       new MutationObserver(inkHeader).observe(document.getElementById("menuBtn"), { attributeFilter: ["aria-expanded"] });
       window.addEventListener("scroll", scrollOpening, { passive: true });
-      window.addEventListener("resize", layOpening);
+      // Safari's toolbar folding away is a resize too, right as the page
+      // starts to scroll, but nothing here depends on it.
+      function sameShape() {
+        if (!phone.matches || !opening || !opening.folds) return false;
+        const { box, size } = opening;
+        return box.clientWidth === size.W && box.clientHeight === size.H;
+      }
+      window.addEventListener("resize", () => {
+        if (sameShape()) return;
+        layOpening();
+        fitNames();
+      });
       document.fonts.ready.then(layOpening);
 
       // A name too long for the width is set just small enough to fit.
@@ -1021,7 +1169,6 @@
         });
       }
       document.fonts.ready.then(fitNames);
-      window.addEventListener("resize", fitNames);
 
       // --- gallery ----------------------------------------------------
       let cascades = [];
