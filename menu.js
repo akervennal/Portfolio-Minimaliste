@@ -1,3 +1,9 @@
+// Inside the admin's preview, the page shows what is being edited, saved
+// or not. Anywhere else there is no such parent, or no right to read it.
+try {
+  if (window.parent !== window && window.parent.previewConfig) window.SITE_CONFIG = window.parent.previewConfig();
+} catch (e) {}
+
 // Wording set in the admin. The HTML keeps the same text as a fallback.
 (function () {
   const site = (window.SITE_CONFIG && SITE_CONFIG.site) || {};

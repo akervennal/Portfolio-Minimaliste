@@ -58,6 +58,60 @@
       a {
         color: inherit;
       }
+      /* the automobile page's opening, in small */
+      .bands {
+        display: flex;
+        margin-bottom: 8px;
+      }
+      .bandlet {
+        position: relative;
+        flex: 1 1 0;
+        min-width: 0;
+        max-width: 190px;
+        padding: 10px 8px 0;
+        cursor: grab;
+      }
+      .bandlet b {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 500;
+      }
+      .bandlet select {
+        width: 100%;
+        margin-bottom: 10px;
+        padding: 5px 4px;
+        border: 0;
+        border-radius: 5px;
+        background: rgba(255, 255, 255, 0.92);
+        color: #111;
+        font: inherit;
+        font-size: 13px;
+      }
+      .bandlet .pic {
+        height: 130px;
+        margin: 0 -8px;
+        overflow: hidden;
+      }
+      .bandlet .pic img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .bandlet.drop-before {
+        box-shadow: inset 5px 0 0 var(--accent);
+      }
+      .bandlet.drop-after {
+        box-shadow: inset -5px 0 0 var(--accent);
+      }
+      .bandlet.is-dragging {
+        opacity: 0.4;
+      }
+      .btn.on {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: #fff;
+      }
       .row.is-hidden .tile,
       .row.is-hidden .grow {
         opacity: 0.4;
@@ -130,7 +184,7 @@
       #app {
         height: 100%;
         display: grid;
-        grid-template: "bar bar" auto "nav main" 1fr / 190px 1fr;
+        grid-template: "bar bar bar" auto "nav main preview" minmax(0, 1fr) / 176px minmax(0, 1fr) auto;
       }
       #bar {
         grid-area: bar;
@@ -143,12 +197,184 @@
       #bar strong {
         font-weight: 500;
       }
+      /* saved, online: where the work stands */
       #status {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-left: 8px;
         color: var(--muted);
         font-size: 13px;
       }
-      #status.dirty {
-        color: var(--accent);
+      #status::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #b8b8b5;
+      }
+      #status.dirty::before {
+        background: var(--accent);
+      }
+      #status.waiting::before {
+        background: #f2a51a;
+      }
+      #status.online::before {
+        background: #2f9e58;
+      }
+
+      /* --- preview ------------------------------------------------- */
+      #preview {
+        grid-area: preview;
+        display: flex;
+        flex-direction: column;
+        width: min(40vw, 760px);
+        border-left: 1px solid var(--line);
+        background: var(--soft);
+      }
+      #preview.tel {
+        width: min(27vw, 400px);
+      }
+      #preview .foot {
+        padding: 10px 12px;
+      }
+      #stage {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        margin: 0 12px 12px;
+      }
+      #stage iframe {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        border: 0;
+        background: #fff;
+        transform-origin: 0 0;
+        box-shadow: 0 0 0 1px var(--line);
+      }
+      .seg {
+        display: inline-flex;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        overflow: hidden;
+        background: #fff;
+      }
+      .seg button {
+        border: 0;
+        background: none;
+        padding: 6px 12px;
+        font-size: 14px;
+      }
+      .seg button:hover {
+        background: var(--soft);
+      }
+      .seg button.on {
+        background: var(--ink);
+        color: #fff;
+      }
+      .tabs {
+        margin: 14px 0 18px;
+        flex-wrap: wrap;
+      }
+      @media (max-width: 1150px) {
+        #preview {
+          display: none;
+        }
+      }
+
+      /* a colour, and those found in its photo */
+      .swatch {
+        flex: none;
+        width: 44px;
+      }
+      .dots {
+        display: grid;
+        grid-template-columns: repeat(3, 12px);
+        justify-content: space-between;
+        gap: 4px 0;
+        margin-top: 6px;
+      }
+      .dots button {
+        width: 12px;
+        height: 12px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+      }
+      .dots button:hover {
+        transform: scale(1.35);
+      }
+      .field .swatch {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: auto;
+      }
+      .field .dots {
+        grid-template-columns: repeat(6, 18px);
+        gap: 6px;
+        margin: 0;
+      }
+      .field .dots button {
+        width: 18px;
+        height: 18px;
+      }
+
+      /* on the site or not */
+      .switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 0;
+        background: none;
+        color: var(--muted);
+        font-size: 13.5px;
+        white-space: nowrap;
+      }
+      .switch::before {
+        content: "";
+        width: 34px;
+        height: 20px;
+        border-radius: 10px;
+        background: radial-gradient(circle at 10px 50%, #fff 7px, transparent 7.5px) #c9c9c5;
+      }
+      .switch[aria-checked="true"] {
+        color: var(--ink);
+      }
+      .switch[aria-checked="true"]::before {
+        background: radial-gradient(circle at 24px 50%, #fff 7px, transparent 7.5px) #2f9e58;
+      }
+      details > summary {
+        cursor: pointer;
+        padding: 10px 2px;
+        color: var(--muted);
+      }
+      details > summary:hover {
+        color: var(--ink);
+      }
+
+      /* one photo, large */
+      .zoom {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-height: 100%;
+      }
+      .zoom img {
+        display: block;
+        max-width: min(1200px, calc(100vw - 40px));
+        max-height: calc(100vh - 110px);
+        margin: 0 auto;
+        object-fit: contain;
+      }
+      .zoom .foot {
+        justify-content: center;
+        color: #fff;
+      }
+      .zoom .foot .btn {
+        color: var(--ink);
       }
       .spacer {
         flex: 1;
@@ -179,10 +405,22 @@
       #nav small {
         opacity: 0.55;
       }
+      /* something in there is not saved */
+      #nav .changed::after {
+        content: "";
+        width: 7px;
+        height: 7px;
+        margin: auto 0 auto 7px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+      #nav button span {
+        flex: 1;
+      }
       #main {
         grid-area: main;
         overflow-y: auto;
-        padding: 22px 26px 80px;
+        padding: 20px 22px 80px;
       }
       .page {
         max-width: 1120px;
@@ -334,6 +572,49 @@
         background: var(--soft);
         border-radius: 5px;
         overflow: hidden;
+      }
+      .row > .tile {
+        height: 68px;
+        min-width: 102px;
+        flex: none;
+      }
+      .row > .tile img {
+        width: 100%;
+        object-fit: cover;
+      }
+      .photos .tile,
+      .tile.see {
+        cursor: zoom-in;
+      }
+      h2 + .help {
+        margin-top: 8px;
+      }
+      /* a name, then two short values */
+      .fields.trio {
+        grid-template-columns: minmax(0, 1fr) 76px 76px;
+      }
+      .fields.duo {
+        grid-template-columns: 90px 1fr;
+      }
+      /* the home page: single photos two by two, carousels across */
+      .blocks {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+        gap: 8px;
+      }
+      .blocks .row {
+        margin: 0;
+      }
+      .blocks .many {
+        grid-column: 1 / -1;
+      }
+      .blocks .one .photos {
+        flex-wrap: nowrap;
+      }
+      .blocks .one .add {
+        width: 28px;
+        min-width: 0;
+        padding: 0;
       }
       .tile img {
         display: block;
@@ -539,6 +820,9 @@
       #toast.error {
         background: var(--danger);
       }
+      #toast button:hover {
+        opacity: 0.7;
+      }
       #toast button {
         border: 0;
         background: none;
@@ -567,11 +851,22 @@
         <span class="spacer"></span>
         <button class="btn" id="undoBtn" title="Ctrl+Z">Annuler</button>
         <button class="btn" id="redoBtn" title="Ctrl+Y">Rétablir</button>
-        <a class="btn" id="viewBtn" target="_blank">Voir le site</a>
+        <button class="btn" id="previewBtn">Aperçu</button>
         <button class="btn primary" id="saveBtn" title="Ctrl+S">Enregistrer</button>
       </header>
       <nav id="nav"></nav>
       <main id="main"></main>
+      <aside id="preview" hidden>
+        <div class="foot">
+          <div class="seg" id="previewSize">
+            <button data-size="pc">PC</button>
+            <button data-size="tel">Téléphone</button>
+          </div>
+          <span class="spacer"></span>
+          <a class="link" id="viewBtn" target="_blank" title="La version enregistrée, dans un onglet">Ouvrir ↗</a>
+        </div>
+        <div id="stage"></div>
+      </aside>
     </div>
 
     <div id="modal" hidden></div>
@@ -608,14 +903,17 @@
         );
       }
 
+      const plural = (n, word) => n + " " + word + (n > 1 ? "s" : "");
+
       let toastTimer;
-      function toast(message, { error, undo: withUndo, stay } = {}) {
+      function toast(message, { error, undo: withUndo, stay, action } = {}) {
         const t = $("toast");
         t.className = error ? "error" : "";
         t.replaceChildren(message);
         if (withUndo) {
           t.append(h("button", { onclick: () => { undo(); t.hidden = true; } }, "Annuler"));
         }
+        if (action) t.append(h("button", { onclick: () => { t.hidden = true; action[1](); } }, action[0]));
         t.hidden = false;
         clearTimeout(toastTimer);
         if (!stay) toastTimer = setTimeout(() => (t.hidden = true), error ? 7000 : 4000);
@@ -734,21 +1032,67 @@
         }
         return thumbs.get(src);
       }
+      const thumbURLs = new Map();
       const seen = new IntersectionObserver((entries) => {
         entries.forEach(({ isIntersecting, target }) => {
           if (!isIntersecting) return;
           seen.unobserve(target);
           thumbOf(target.dataset.src).then((url) => {
+            thumbURLs.set(target.dataset.src, url);
             if (url) target.src = url;
-            else target.closest(".tile").classList.add("missing");
+            else target.closest(".tile")?.classList.add("missing");
           });
         });
       });
       function photo(src) {
         const img = h("img", { alt: "", draggable: false });
         img.dataset.src = src;
-        seen.observe(img);
+        // Already made: no blink each time the page is drawn again.
+        if (thumbURLs.get(src)) img.src = thumbURLs.get(src);
+        else seen.observe(img);
         return img;
+      }
+
+      // Six colours of a photo, the vivid ones first: they are what the
+      // pages are painted with.
+      const palettes = new Map();
+      function paletteOf(src) {
+        if (!palettes.has(src)) palettes.set(src, readPalette(src).catch(() => []));
+        return palettes.get(src);
+      }
+      async function readPalette(src) {
+        const url = await thumbOf(src);
+        if (!url) return [];
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        const canvas = new OffscreenCanvas(64, 64);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, 64, 64);
+        const px = ctx.getImageData(0, 0, 64, 64).data;
+        const bins = new Map();
+        for (let i = 0; i < px.length; i += 4) {
+          const key = (px[i] >> 5) + "," + (px[i + 1] >> 5) + "," + (px[i + 2] >> 5);
+          const bin = bins.get(key) || [0, 0, 0, 0];
+          for (let k = 0; k < 3; k++) bin[k] += px[i + k];
+          bin[3]++;
+          bins.set(key, bin);
+        }
+        const found = [...bins.values()]
+          .map(([r, g, b, n]) => {
+            const rgb = [r / n, g / n, b / n];
+            const max = Math.max(...rgb);
+            const vivid = (max - Math.min(...rgb)) / 255;
+            return { rgb, score: Math.sqrt(n) * (0.12 + vivid) };
+          })
+          .sort((a, b) => b.score - a.score);
+        const out = [];
+        for (const apart of [70, 40, 20]) {
+          found.forEach(({ rgb }) => {
+            if (out.length < 6 && out.every((o) => Math.hypot(...o.map((v, k) => v - rgb[k])) > apart)) out.push(rgb);
+          });
+        }
+        return out.map((rgb) => "#" + rgb.map((v) => Math.round(v).toString(16).padStart(2, "0")).join(""));
       }
 
       // --- import -----------------------------------------------------
@@ -873,35 +1217,185 @@
         render();
       }
 
+      // The page of the site that shows what is being edited.
+      function pageURL() {
+        const model = view.page === "model" && cfg.auto.series[view.index];
+        if (view.page === "album") return "archive.html?y=" + encodeURIComponent(cfg.projects[view.id].year) + "&p=" + encodeURIComponent(view.id);
+        if (model && !model.hidden) return "auto.html?m=" + slugify(model.model);
+        return { archive: "archive.html", auto: "auto.html", model: "auto.html", lemans: "lemans.html", about: "about.html" }[view.page] || "index.html";
+      }
+
+      // Each section of the menu and its part of the config.
+      const PART = { home: "sequence", archive: "projects", auto: "auto", lemans: "lemans", about: "content", settings: "site" };
+
       function refreshBar() {
-        const dirty = json() !== savedJson;
-        $("status").textContent = dirty ? "Modifications non enregistrées" : "Tout est enregistré";
-        $("status").className = dirty ? "dirty" : "";
+        const text = json();
+        const dirty = text !== savedJson;
+        const online = liveText != null && liveText === oneEOL(diskText);
+        $("status").textContent = dirty ? "Modifications non enregistrées"
+          : liveText == null ? "Enregistré sur ton PC"
+          : online ? "En ligne"
+          : "Enregistré, pas encore en ligne";
+        $("status").className = dirty ? "dirty" : liveText == null ? "" : online ? "online" : "waiting";
+        $("status").title = !dirty && liveText != null && !online ? "Double-clique sur « Mettre en ligne.bat » dans le dossier du site" : "";
         $("saveBtn").disabled = !dirty;
         $("undoBtn").disabled = !past.length;
         $("redoBtn").disabled = !future.length;
-        const model = view.page === "model" && cfg.auto.series[view.index];
-        $("viewBtn").href =
-          view.page === "album" ? "archive.html?y=" + encodeURIComponent(cfg.projects[view.id].year) + "&p=" + encodeURIComponent(view.id)
-          : model ? "auto.html?m=" + slugify(model.model)
-          : { archive: "archive.html", auto: "auto.html", lemans: "lemans.html", about: "about.html" }[view.page] || "index.html";
+        $("viewBtn").href = pageURL();
+        const saved = dirty ? JSON.parse(savedJson) : null;
+        $("nav").querySelectorAll("button").forEach((b) => {
+          const part = PART[b.dataset.page];
+          b.classList.toggle("changed", !!saved && JSON.stringify(saved[part]) !== JSON.stringify(cfg[part]));
+        });
         document.title = (dirty ? "• " : "") + "Administration";
+        previewSoon(text);
+      }
+
+      // --- online or not ------------------------------------------------
+      // The published config, read from the site itself.
+      const SITE_URL = "https://armel-kervennal.com/";
+      const oneEOL = (s) => s.replace(/\r\n/g, "\n").trim();
+      let liveText = null;
+
+      async function checkLive() {
+        if (!cfg || document.hidden) return;
+        const was = liveText;
+        try {
+          const r = await fetch(SITE_URL + CFG_FILE + "?" + Date.now(), { cache: "no-store" });
+          if (r.ok) liveText = oneEOL(await r.text());
+        } catch {
+          return; // no network: the last answer stands
+        }
+        if (was === liveText) return;
+        refreshBar();
+        if (was != null && liveText === oneEOL(diskText)) toast("C'est en ligne.");
+      }
+      setInterval(() => $("status").className !== "online" && checkLive(), 30000);
+
+      // --- the file changed somewhere else --------------------------------
+      // Coming back to this tab: with nothing pending here, the newer
+      // version is simply taken. Otherwise, a choice.
+      let saving = false;
+      async function readAgain() {
+        if (!cfg || saving || document.hidden) return;
+        const text = await readDisk().catch(() => null);
+        if (text == null || text === diskText || saving) return;
+        const take = () => {
+          cfg = parseCfg(text);
+          diskText = text;
+          savedJson = json();
+          past = [];
+          future = [];
+          render();
+        };
+        if (json() === savedJson) {
+          take();
+          toast("Le site a changé ailleurs : cette page a été mise à jour.");
+        } else {
+          toast("Le site a changé ailleurs, et tu as des modifications ici.", { error: true, stay: true, action: ["Prendre l'autre version", take] });
+        }
+      }
+      ["focus", "visibilitychange"].forEach((e) => window.addEventListener(e, () => {
+        readAgain();
+        if ($("status").className !== "online") checkLive();
+      }));
+
+      // --- preview ------------------------------------------------------
+      // The real page, on what is being edited (menu.js asks for it here).
+      // The new one loads behind the old one, then takes its place at the
+      // same scroll.
+      const SIZES = { pc: [1440, 900], tel: [390, 844] };
+      let previewSize = localStorage.getItem("preview") ?? "pc"; // "": closed
+      let shownText = "";
+      let shownURL = "";
+      let previewTimer;
+      window.previewConfig = () => JSON.parse(json());
+
+      function previewSoon(text) {
+        if (!previewSize || (text === shownText && pageURL() === shownURL)) return;
+        clearTimeout(previewTimer);
+        previewTimer = setTimeout(loadPreview, pageURL() === shownURL ? 700 : 60);
+      }
+
+      function setPreview(size) {
+        previewSize = size;
+        localStorage.setItem("preview", size);
+        $("preview").hidden = !size;
+        $("preview").className = size;
+        $("previewBtn").classList.toggle("on", !!size);
+        $("previewSize").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.size === size));
+        $("stage").replaceChildren();
+        shownText = shownURL = "";
+        if (size && cfg) loadPreview();
+      }
+
+      function fitPreview() {
+        if (!previewSize) return;
+        const [w, h0] = SIZES[previewSize];
+        const box = $("stage");
+        const k = previewSize === "pc" ? box.clientWidth / w : Math.min(box.clientWidth / w, box.clientHeight / h0);
+        const height = previewSize === "pc" ? Math.min(h0, box.clientHeight / k) : h0;
+        box.querySelectorAll("iframe").forEach((f) => {
+          Object.assign(f.style, { width: w + "px", height: height + "px", transform: "scale(" + k + ") translateX(-50%)" });
+        });
+      }
+      window.addEventListener("resize", fitPreview);
+
+      function loadPreview() {
+        if (!previewSize || !$("stage").clientWidth) return;
+        const old = [...$("stage").children].at(-1);
+        const same = pageURL() === shownURL;
+        shownText = json();
+        shownURL = pageURL();
+        let url = shownURL;
+        let y = 0;
+        try {
+          if (old && same) {
+            y = old.contentWindow.scrollY;
+            url = old.contentWindow.location.href; // it may have been clicked through
+          }
+        } catch {}
+        const frame = h("iframe", { title: "Aperçu", style: "opacity:0" });
+        frame.addEventListener("load", () => {
+          if (!same) showInPreview(frame);
+          else if (y) frame.contentWindow.scrollTo({ top: y, behavior: "instant" });
+          setTimeout(() => {
+            frame.style.opacity = 1;
+            [...$("stage").children].forEach((f) => f !== frame && $("stage").contains(frame) && f.compareDocumentPosition(frame) & 4 && f.remove());
+          }, old ? 260 : 0);
+        });
+        frame.src = url;
+        $("stage").append(frame);
+        fitPreview();
+      }
+
+      // Brings the part being edited into view.
+      function showInPreview(frame = $("stage").lastElementChild) {
+        const tab = view.page === "lemans" && LEMANS_TABS.find((t) => t.key === (view.tab || "opening"));
+        if (!tab || !frame) return;
+        try {
+          frame.contentDocument.querySelector(tab.at)?.scrollIntoView({ block: "start", behavior: "instant" });
+        } catch {}
       }
 
       // What would break the site. Changes nothing, so the page stays as
       // it is for fixing the problem.
       function problems() {
         const out = [];
-        Object.values(cfg.projects).forEach((p) => {
-          if (!String(p.title || "").trim()) out.push("Un album n'a pas de titre.");
-          if (!String(p.year || "").trim()) out.push("L'album « " + p.title + " » n'a pas d'année.");
-          if (!p.photos.length) out.push("L'album « " + p.title + " » n'a aucune photo.");
+        const add = (text, where) => out.push({ text, where });
+        Object.entries(cfg.projects).forEach(([id, p]) => {
+          const where = { page: "album", id };
+          if (!String(p.title || "").trim()) add("Un album n'a pas de titre.", where);
+          if (!String(p.year || "").trim()) add("L'album « " + p.title + " » n'a pas d'année.", where);
+          if (!p.photos.length) add("L'album « " + p.title + " » n'a aucune photo.", where);
         });
-        cfg.auto.series.forEach((s) => {
-          if (!s.groups.some((g) => g.photos.length)) out.push("La voiture « " + s.model + " » n'a aucune photo.");
+        cfg.auto.series.forEach((s, index) => {
+          if (!s.groups.some((g) => g.photos.length)) add("La voiture « " + s.model + " » n'a aucune photo.", { page: "model", index });
         });
-        const badTime = [...cfg.lemans.before, ...cfg.lemans.passages, ...cfg.lemans.after].find((p) => p.time && !/^([01]?\d|2[0-3])[:h][0-5]\d$/.test(p.time.trim()));
-        if (badTime) out.push("Le Mans : l'heure « " + badTime.time + " » doit s'écrire comme 05:21.");
+        ["before", "passages", "after"].forEach((tab) => {
+          const bad = cfg.lemans[tab].find((p) => p.time && !/^([01]?\d|2[0-3])[:h][0-5]\d$/.test(p.time.trim()));
+          if (bad) add("Le Mans : l'heure « " + bad.time + " » doit s'écrire comme 05:21.", { page: "lemans", tab });
+        });
         return out;
       }
 
@@ -1003,7 +1497,7 @@
       async function save() {
         const [problem] = problems();
         if (problem) {
-          toast(problem + " Corrige-le avant d'enregistrer.", { error: true });
+          toast(problem.text, { error: true, action: ["Corriger", () => go(problem.where)] });
           return;
         }
         tidy();
@@ -1030,7 +1524,7 @@
           toast("Enregistré, mais " + failed + " miniature" + (failed > 1 ? "s n'ont" : " n'a") + " pas pu être créée" + (failed > 1 ? "s" : "") + " : le site montrera la photo entière à la place.", { error: true });
           return;
         }
-        toast("Enregistré sur ton PC. Pour publier : double-clique sur « Mettre en ligne.bat » dans le dossier du site.", { stay: false });
+        toast("Enregistré sur ton PC. Pour publier : double-clique sur « Mettre en ligne.bat ».");
       }
 
       // ============================================================
@@ -1137,29 +1631,45 @@
           for (const src of srcs) items.push(sized ? await sizeOf(src) : src);
           commit(() => set([...get(), ...items]));
         };
+        const remove = (index) => {
+          commit(() => {
+            const next = get();
+            const [gone] = next.splice(index, 1);
+            set(next);
+            if (onCover && cover === srcOf(gone)) onCover(null);
+          });
+          toast("Photo retirée", { undo: true });
+        };
+        const actions = (index) => [
+          index > 0 && ["Mettre en premier", () => commit(() => {
+            const next = get();
+            next.unshift(...next.splice(index, 1));
+            set(next);
+          })],
+          onCover && cover !== srcOf(list[index]) && ["Choisir comme couverture", () => commit(() => onCover(srcOf(list[index])))],
+          ["Retirer du site", () => remove(index)],
+        ].filter(Boolean);
         const grid = h("div", { class: "photos" },
           list.map((item, index) => {
             const src = srcOf(item);
             const isCover = cover === src;
             return sortable(
-              h("div", { class: "tile" },
+              h("div", { class: "tile", onclick: () => zoomPhoto(list.map(srcOf), index, actions) },
                 photo(src),
                 onCover && h("button", {
                   class: "star" + (isCover ? " on" : ""),
                   title: "Photo de couverture",
-                  onclick: () => commit(() => onCover(src)),
+                  onclick: (e) => {
+                    e.stopPropagation();
+                    commit(() => onCover(src));
+                  },
                 }, "★"),
                 h("button", {
                   class: "x",
                   title: "Retirer du site (le fichier reste sur ton PC)",
-                  onclick: () => {
-                    commit(() => {
-                      const next = get();
-                      next.splice(index, 1);
-                      set(next);
-                      if (isCover && onCover) onCover(null);
-                    });
-                    toast("Photo retirée", { undo: true });
+                  onclick: (e) => {
+                    e.stopPropagation();
+                    remove(index);
                   },
                 }, "×"),
               ),
@@ -1203,9 +1713,48 @@
           hint && h("span", { style: "margin-top:3px" }, hint),
         );
       }
-      function colour(obj, key) {
+      function colour(obj, key, src) {
         const input = h("input", { type: "color", title: "Couleur" });
-        return bindEdit(input, () => obj[key] || "#ffffff", (v) => (obj[key] = v));
+        bindEdit(input, () => obj[key] || "#ffffff", (v) => (obj[key] = v));
+        if (!src) return input;
+        const dots = h("div", { class: "dots" });
+        paletteOf(src).then((found) => dots.append(...found.map((hex) => h("button", {
+          type: "button",
+          title: "Couleur de la photo",
+          style: "background:" + hex,
+          onclick: (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            commit(() => (obj[key] = hex));
+          },
+        }))));
+        return h("div", { class: "swatch" }, input, dots);
+      }
+
+      const seeTile = (src) => h("div", { class: "tile see", title: "Agrandir", onclick: () => zoomPhoto([src], 0, () => []) }, photo(src));
+
+      // One photo, as large as the screen allows, with what can be done
+      // to it. Arrows go through the others.
+      let modalKeys = null;
+      function zoomPhoto(srcs, start, actions) {
+        let i = start;
+        const img = h("img", { alt: "" });
+        const foot = h("div", { class: "foot" });
+        const show = (to) => {
+          i = (to + srcs.length) % srcs.length;
+          img.src = srcs[i];
+          foot.replaceChildren(
+            h("span", null, i + 1 + " / " + srcs.length),
+            ...actions(i).map(([label, act]) => h("button", { class: "btn", onclick: () => { closeModal(); act(); } }, label)),
+            h("button", { class: "btn", onclick: closeModal }, "Fermer"),
+          );
+        };
+        show(start);
+        openModal(h("div", { class: "zoom" }, img, foot), closeModal);
+        modalKeys = (e) => {
+          if (e.key === "ArrowRight") show(i + 1);
+          if (e.key === "ArrowLeft") show(i - 1);
+        };
       }
 
       let cancelModal = null;
@@ -1217,6 +1766,7 @@
       }
       function closeModal() {
         cancelModal = null;
+        modalKeys = null;
         $("modal").hidden = true;
         $("modal").replaceChildren();
       }
@@ -1397,18 +1947,20 @@
             h("button", { class: "btn primary", onclick: () => pickPhotos({ folder: HOME_FOLDER }).then((s) => addBlocks(s, false)) }, "+ Photos seules"),
             h("button", { class: "btn", onclick: () => pickPhotos({ folder: HOME_FOLDER }).then((s) => addBlocks(s, true)) }, "+ Carrousel"),
           ),
-          cfg.sequence.map((entry, index) => {
+          h("div", { class: "blocks" }, cfg.sequence.map((entry, index) => {
             const handle = grip();
+            const alone = blockPhotos(entry).length === 1;
             return sortable(
-              h("div", { class: "row" },
+              h("div", { class: "row " + (alone ? "one" : "many") },
                 handle,
                 h("span", { class: "num" }, index + 1),
-                colour(entry, "bg"),
+                colour(entry, "bg", blockPhotos(entry)[0]),
                 h("div", { class: "grow" },
                   photoGrid({
                     kind: "home",
                     owner: entry,
                     folder: HOME_FOLDER,
+                    addLabel: alone ? "+" : "",
                     get: () => blockPhotos(entry),
                     set: (list) => {
                       if (list.length) setBlockPhotos(entry, list);
@@ -1425,9 +1977,9 @@
                   }),
                 }, "↑"),
               ),
-              { kind: "block", owner: cfg.sequence, get: blocks, set: setBlocks, index, handle },
+              { kind: "block", owner: cfg.sequence, get: blocks, set: setBlocks, index, handle, axis: alone ? "x" : "" },
             );
-          }),
+          })),
         ];
       }
 
@@ -1488,7 +2040,7 @@
           ),
           h("p", { class: "help" }, "Les albums sont rangés par année. Glisse-les pour changer leur ordre, clique pour les ouvrir."),
           yearKeys.map((y) => [
-            h("h3", null, y + " · " + years[y].length + " albums"),
+            h("h3", null, y + " · " + plural(years[y].length, "album")),
             h("div", { class: "albums" },
               years[y].map((id, index) => {
                 const p = cfg.projects[id];
@@ -1497,7 +2049,7 @@
                   h("button", { class: "album", onclick: () => go({ page: "album", id }) },
                     h("span", { class: "tile" }, cover && photo(cover)),
                     h("b", null, p.title),
-                    h("small", null, p.photos.length + " photos"),
+                    h("small", null, plural(p.photos.length, "photo")),
                   ),
                   {
                     kind: "album-" + y,
@@ -1536,8 +2088,8 @@
             field("Titre", p, "title"),
             field("Année", p, "year", { hint: "Détermine dans quelle année il apparaît." }),
           ),
-          h("h3", null, p.photos.length + " photos"),
-          h("p", { class: "help" }, "Glisse pour changer l'ordre, ★ pour choisir la couverture. Sans ★, c'est la première photo."),
+          h("h3", null, plural(p.photos.length, "photo")),
+          h("p", { class: "help" }, "Glisse pour changer l'ordre, clique pour agrandir. ★ choisit la couverture ; sans ★, c'est la première photo."),
           photoGrid({
             kind: "album",
             owner: p,
@@ -1574,7 +2126,10 @@
       // Takes a car off the site without deleting anything.
       function hideButton(car) {
         return h("button", {
-          class: "btn",
+          class: "switch",
+          type: "button",
+          role: "switch",
+          "aria-checked": String(!car.hidden),
           title: car.hidden ? "Remettre sur le site" : "Retirer du site sans rien supprimer",
           onclick: (e) => {
             e.stopPropagation();
@@ -1583,36 +2138,117 @@
               else car.hidden = true;
             });
           },
-        }, car.hidden ? "Masquée" : "Visible");
+        }, car.hidden ? "Masquée" : "Sur le site");
       }
+
+      function coverSrc(s) {
+        return s.cover || s.groups.flatMap((g) => g.photos)[0]?.src;
+      }
+
+      // The opening's cars, in order. Same in auto.html.
+      const FEWEST_BANDS = 3;
+      const MOST_BANDS = 7;
+      const brandOf = (s) => (s.brand || "").trim() || s.model.trim().split(/\s+/)[0];
+      function openingCars(cars) {
+        const picked = cars.filter((s) => s.opening).sort((a, b) => a.opening - b.opening);
+        const out = picked.length ? picked : cars.filter((s, i) => cars.findIndex((o) => brandOf(o) === brandOf(s)) === i);
+        cars.forEach((s) => out.length < FEWEST_BANDS && !out.includes(s) && out.push(s));
+        return out.slice(0, MOST_BANDS);
+      }
+
+      function openingEditor() {
+        const cars = cfg.auto.series.filter((s) => !s.hidden && coverSrc(s));
+        const shown = openingCars(cars);
+        const set = (list) => cfg.auto.series.forEach((s) => {
+          const at = list.indexOf(s);
+          if (at < 0) delete s.opening;
+          else s.opening = at + 1;
+        });
+        const resize = (n) => commit(() => set([...shown, ...cars.filter((s) => !shown.includes(s))].slice(0, n)));
+        const counts = Array.from({ length: MOST_BANDS - FEWEST_BANDS + 1 }, (_, i) => i + FEWEST_BANDS);
+        return [
+          h("h3", null, "Page de garde"),
+          h("p", { class: "help" }, "Les voitures mises en avant en haut de la page. Glisse une bande pour changer l'ordre, ouvre son menu pour changer de voiture. Sur téléphone, seules les 5 premières s'affichent."),
+          h("div", { class: "foot", style: "margin-bottom:12px" },
+            h("span", { style: "color:var(--muted)" }, "Nombre"),
+            counts.map((n) => h("button", {
+              class: "btn" + (n === shown.length ? " on" : ""),
+              disabled: n > cars.length,
+              title: n > cars.length ? "Il faut " + n + " voitures visibles" : null,
+              onclick: () => resize(n),
+            }, n)),
+            cars.some((s) => s.opening) && h("button", {
+              class: "link",
+              title: "La première voiture de chaque marque",
+              onclick: () => commit(() => set([])),
+            }, "Choix automatique"),
+          ),
+          h("div", { class: "bands" },
+            shown.map((s, index) => sortable(
+              h("div", { class: "bandlet", style: "background:" + s.color },
+                h("b", { style: "color:" + inkOn(s.color) }, index + 1),
+                h("select", {
+                  "aria-label": "Voiture de la bande " + (index + 1),
+                  // Already in another band: the two change places.
+                  onchange: (e) => commit(() => {
+                    const next = [...shown];
+                    const car = cars[+e.target.value];
+                    const from = next.indexOf(car);
+                    if (from >= 0) next[from] = s;
+                    next[index] = car;
+                    set(next);
+                  }),
+                }, cars.map((o, i) => h("option", { value: i, selected: o === s }, o.model))),
+                h("div", { class: "pic" }, photo(coverSrc(s))),
+              ),
+              { kind: "band", owner: cfg.auto, get: () => [...shown], set, index, axis: "x" },
+            )),
+          ),
+        ];
+      }
+      // Black or white, whichever reads on a colour.
+      function inkOn(hex) {
+        const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+        return 0.299 * r + 0.587 * g + 0.114 * b < 140 ? "#fff" : "#111";
+      }
+
+      let showHidden = false;
 
       function pageAuto() {
         const list = () => [...cfg.auto.series];
+        const hidden = cfg.auto.series.filter((s) => s.hidden).length;
+        const rowsOf = (test) => cfg.auto.series.map((s, index) => {
+          if (!test(s)) return null;
+          const handle = grip();
+          const cover = coverSrc(s);
+          return sortable(
+            h("div", { class: "row click" + (s.hidden ? " is-hidden" : ""), onclick: () => go({ page: "model", index }) },
+              handle,
+              h("div", { class: "tile" }, cover && photo(cover)),
+              h("div", { class: "grow" },
+                h("div", { style: "font-size:17px;font-weight:500" }, s.model),
+                h("small", { style: "color:var(--muted)" }, plural(s.groups.reduce((n, g) => n + g.photos.length, 0), "photo")),
+              ),
+              hideButton(s),
+              h("span", { style: "width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:" + s.color }),
+            ),
+            { kind: "model", owner: cfg.auto, get: list, set: (l) => (cfg.auto.series = l), index, handle },
+          );
+        });
         return [
           h("div", { class: "head" },
             h("h2", null, "Automobile"),
             h("span", { class: "spacer" }),
             h("button", { class: "btn primary", onclick: newModel }, "+ Nouvelle voiture"),
           ),
+          openingEditor(),
+          h("h3", null, "Voitures"),
           h("p", { class: "help" }, "Une ligne par voiture, dans l'ordre de la page. Clique pour modifier ses photos. Une voiture masquée reste ici mais n'apparaît plus sur le site."),
-          cfg.auto.series.map((s, index) => {
-            const handle = grip();
-            const cover = s.cover || s.groups.flatMap((g) => g.photos)[0]?.src;
-            const count = s.groups.reduce((n, g) => n + g.photos.length, 0);
-            return sortable(
-              h("div", { class: "row click" + (s.hidden ? " is-hidden" : ""), onclick: () => go({ page: "model", index }) },
-                handle,
-                h("div", { class: "tile" }, cover && photo(cover)),
-                h("div", { class: "grow" },
-                  h("div", { style: "font-size:18px;font-weight:500" }, s.model),
-                  h("small", { style: "color:var(--muted)" }, count + " photos"),
-                ),
-                hideButton(s),
-                h("span", { style: "width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:" + s.color }),
-              ),
-              { kind: "model", owner: cfg.auto, get: list, set: (l) => (cfg.auto.series = l), index, handle },
-            );
-          }),
+          rowsOf((s) => !s.hidden),
+          hidden > 0 && h("details", { open: showHidden, ontoggle: (e) => (showHidden = e.target.open) },
+            h("summary", null, plural(hidden, "voiture") + " masquée" + (hidden > 1 ? "s" : "")),
+            rowsOf((s) => s.hidden),
+          ),
         ];
       }
 
@@ -1642,10 +2278,7 @@
               placeholder: (s.model || "").trim().split(/\s+/)[0],
               hint: "Pour l'index de la page. Vide : le premier mot du modèle.",
             }),
-            h("label", { class: "field" },
-              h("span", null, "Couleur de fond"),
-              colour(s, "color"),
-            ),
+            labelled("Couleur de fond", colour(s, "color", coverSrc(s))),
           ),
           h("h3", null, "Chapitres"),
           h("p", { class: "help" }, "★ choisit la photo phare, celle qui s'ouvre en grand. Glisse une photo vers un autre chapitre pour la déplacer. Sans titre, un chapitre s'affiche sans intertitre."),
@@ -1698,17 +2331,19 @@
             return sortable(
               h("div", { class: "row" },
                 handle,
-                colour(p, "color"),
-                h("div", { class: "tile" }, photo(p.src)),
-                h("div", { class: "grow fields" },
+                colour(p, "color", p.src),
+                seeTile(p.src),
+                h("div", { class: "grow fields duo" },
                   field("Heure", p, "time", { placeholder: "05:21" }),
-                  labelled("Taille", h("button", {
-                    class: "btn",
-                    onclick: () => commit(() => {
-                      if (p.full) delete p.full;
-                      else p.full = true;
-                    }),
-                  }, p.full ? "Grande" : "Par deux")),
+                  h("div", { class: "field" }, h("span", null, "Taille"), h("div", { class: "seg" },
+                    ["Par deux", "Grande"].map((name, big) => h("button", {
+                      class: !!p.full === !!big ? "on" : "",
+                      onclick: () => !!p.full !== !!big && commit(() => {
+                        if (big) p.full = true;
+                        else delete p.full;
+                      }),
+                    }, name)),
+                  )),
                 ),
                 h("button", { class: "link", title: "Retirer du site (le fichier reste sur ton PC)", onclick: () => {
                   commit(() => lm[key].splice(index, 1));
@@ -1728,10 +2363,9 @@
         ];
       }
 
-      // The page comes in close on the car: a box drawn around it says where
-      // it is. A small one also gets a close-up cut from the original.
-      const DETAIL_UNDER = 0.3; // car narrower than this part of the photo
-      const DETAIL_CARS = 2.4; // width of the close-up, in cars
+      // Each passage opens on the car up close: a box drawn around it says
+      // where to cut.
+      const CLOSE_CARS = 2.4; // width of the close-up, in cars
 
       async function newPassage() {
         const [file] = await chooseFiles();
@@ -1747,8 +2381,8 @@
         if (!box) return bmp.close();
         const round = (v) => +v.toFixed(4);
         const car = { x: round((box.x + box.w / 2) / bmp.width), y: round((box.y + box.h / 2) / bmp.height), w: round(box.w / bmp.width) };
-        // Phones: a band twice as wide as tall, that the car drives through.
-        const cw = Math.min(bmp.width, bmp.height * 2, box.w * DETAIL_CARS);
+        // A band twice as wide as tall, that the car drives through.
+        const cw = Math.min(bmp.width, bmp.height * 2, box.w * CLOSE_CARS);
         const cx = Math.max(0, Math.min(car.x * bmp.width - cw / 2, bmp.width - cw));
         const cy = Math.max(0, Math.min(car.y * bmp.height - cw * 0.28, bmp.height - cw / 2));
         const closeCanvas = new OffscreenCanvas(2000, 1000);
@@ -1757,19 +2391,6 @@
         closeCtx.drawImage(bmp, cx, cy, cw, cw / 2, 0, 0, 2000, 1000);
         const closeBlob = await closeCanvas.convertToBlob({ type: "image/jpeg", quality: 0.8 });
         const closeX = round((car.x * bmp.width - cx) / cw);
-        let blob = null;
-        let detail = null;
-        if (car.w < DETAIL_UNDER) {
-          const w = Math.min(1, car.w * DETAIL_CARS);
-          const inside = (v) => round(Math.max(0, Math.min(v, 1 - w)));
-          detail = { x: inside(car.x - w / 2), y: inside(car.y - w / 2), w: round(w) };
-          const scale = Math.min(1, 2400 / (w * bmp.width));
-          const canvas = new OffscreenCanvas(Math.round(w * bmp.width * scale), Math.round(w * bmp.height * scale));
-          const ctx = canvas.getContext("2d");
-          ctx.imageSmoothingQuality = "high";
-          ctx.drawImage(bmp, detail.x * bmp.width, detail.y * bmp.height, w * bmp.width, w * bmp.height, 0, 0, canvas.width, canvas.height);
-          blob = await canvas.convertToBlob({ type: "image/jpeg", quality: 0.88 });
-        }
         bmp.close();
         const [src] = await importFiles(LEMANS_FOLDER, [file]);
         if (!src) return;
@@ -1784,7 +2405,6 @@
           return folder + "/" + encodeURIComponent(free);
         };
         const base = decode(src.split("/").pop());
-        if (blob) passage.detail = { src: await put(blob, base), ...detail };
         passage.close = { src: await put(closeBlob, base.replace(/\.\w+$/, "-tel.jpg")), x: closeX };
         const last = cfg.lemans.passages.at(-1) || {};
         commit(() => cfg.lemans.passages.push({ ...passage, time: last.time || "", color: last.color || "#ffffff", model: "", number: "" }));
@@ -1829,7 +2449,7 @@
           draw();
           openModal(h("div", { class: "box", style: "width:auto;max-width:none" },
             h("h2", null, "Où est la voiture ?"),
-            h("p", { class: "help" }, "Trace un cadre autour d'elle, de l'avant à l'arrière. La page arrive en gros plan sur elle, puis montre la photo entière."),
+            h("p", { class: "help" }, "Trace un cadre autour d'elle, de l'avant à l'arrière : le gros plan sera coupé dessus."),
             canvas,
             h("div", { class: "foot" },
               h("span", { class: "spacer" }),
@@ -1840,95 +2460,117 @@
         });
       }
 
+      // The page in its own order, a part at a time. `at`: where it is on
+      // the site, for the preview.
+      const LEMANS_TABS = [
+        { key: "opening", name: "Ouverture", at: ".hero" },
+        { key: "before", name: "Avant la nuit", at: ".scene" },
+        { key: "passages", name: "Passages", at: ".passages" },
+        { key: "after", name: "Après le lever", at: ".passages + .scene" },
+        { key: "cars", name: "Voitures", at: ".cars" },
+      ];
+
       function pageLemans() {
         const lm = cfg.lemans;
-        return [
-          h("div", { class: "head" },
-            h("h2", null, "Le Mans"),
-            h("span", { class: "spacer" }),
-          ),
-          h("p", { class: "help" }, "La page suit la course : la couleur du fond et l'horloge passent d'une photo à la suivante."),
-          h("h3", null, "Ouverture"),
-          h("div", { class: "row" },
-            h("div", { class: "tile" }, lm.hero && photo(lm.hero.src)),
-            h("div", { class: "grow fields" },
-              field("Titre", lm, "title"),
-              labelled("Photo", h("button", { class: "btn", onclick: async () => {
-                const [src] = await pickPhotos({ folder: LEMANS_FOLDER });
-                if (!src) return;
-                const size = await sizeOf(src);
-                commit(() => (cfg.lemans.hero = size));
-              } }, "Changer")),
-              labelled("Couleur de la nuit", colour(lm, "nightColor")),
+        const tab = view.tab || "opening";
+        const parts = {
+          opening: () => [
+            h("div", { class: "row" },
+              h("div", { class: "tile" }, lm.hero && photo(lm.hero.src)),
+              h("div", { class: "grow fields" },
+                field("Titre", lm, "title"),
+                labelled("Photo", h("button", { class: "btn", onclick: async () => {
+                  const [src] = await pickPhotos({ folder: LEMANS_FOLDER });
+                  if (!src) return;
+                  const size = await sizeOf(src);
+                  commit(() => (cfg.lemans.hero = size));
+                } }, "Changer")),
+                labelled("Couleur de la nuit", colour(lm, "nightColor")),
+              ),
             ),
+          ],
+          before: () => [
+            h("p", { class: "help" }, "« Grande » : seule, sur toute la largeur, un peu coupée en haut et en bas sur PC. « Par deux » : à côté de la suivante, entière."),
+            timedPhotos("before"),
+          ],
+          passages: () => [
+            h("p", { class: "help" }, "Un gros plan sur la voiture, et la photo entière en dessous. Pour en ajouter une, prends la photo en taille réelle, telle que Lightroom l'exporte, au format paysage."),
+            lm.passages.map((p, index) => {
+              const handle = grip();
+              return sortable(
+                h("div", { class: "row" },
+                  handle,
+                  colour(p, "color", p.src),
+                  seeTile(p.src),
+                  h("div", { class: "grow fields trio" },
+                    field("Voiture", p, "model"),
+                    field("Numéro", p, "number"),
+                    field("Heure", p, "time", { placeholder: "05:21" }),
+                  ),
+                  h("button", { class: "link", title: "Retirer du site (le fichier reste sur ton PC)", onclick: () => {
+                    commit(() => lm.passages.splice(index, 1));
+                    toast("Passage retiré", { undo: true });
+                  } }, "×"),
+                ),
+                { kind: "passage", owner: lm, get: () => [...lm.passages], set: (l) => (lm.passages = l), index, handle },
+              );
+            }),
+            h("button", { class: "btn", onclick: () => newPassage().catch((e) => toast("Ajout impossible : " + e.message, { error: true })) }, "+ Passage"),
+          ],
+          after: () => timedPhotos("after"),
+          cars: () => [
+            h("p", { class: "help" }, "« Copier le lien » donne l'adresse qui ouvre la page directement sur cette voiture, à mettre dans un mail. Changer le nom d'une voiture change son lien : ceux déjà envoyés ne l'ouvriraient plus."),
+            lm.cars.map((c, index) => {
+              const handle = grip();
+              return sortable(
+                h("div", { class: "row" + (c.hidden ? " is-hidden" : "") },
+                  handle,
+                  colour(c, "color", c.photos[0]?.src),
+                  h("div", { class: "grow" },
+                    h("div", { class: "fields", style: "margin-bottom:8px" },
+                      field("Voiture", c, "model"),
+                      field("Numéros", c, "numbers"),
+                    ),
+                    photoGrid({
+                      kind: "lemans-car",
+                      owner: c,
+                      sized: true,
+                      folder: LEMANS_FOLDER,
+                      get: () => [...c.photos],
+                      set: (list) => (c.photos = list),
+                    }),
+                    h("div", { class: "foot", style: "margin-top:8px" },
+                      hideButton(c),
+                      h("button", { class: "btn", onclick: async () => {
+                        const url = SITE_URL + "lemans.html#" + slugify(c.model);
+                        await navigator.clipboard.writeText(url);
+                        toast("Lien copié : " + url);
+                      } }, "Copier le lien"),
+                    ),
+                  ),
+                  h("button", { class: "link", title: "Supprimer cette voiture", onclick: () => {
+                    commit(() => lm.cars.splice(index, 1));
+                    toast("Voiture supprimée", { undo: true });
+                  } }, "×"),
+                ),
+                { kind: "lemans-line", owner: lm, get: () => [...lm.cars], set: (l) => (lm.cars = l), index, handle },
+              );
+            }),
+            h("button", { class: "btn", onclick: () => commit(() => lm.cars.push({ model: "", numbers: "", color: "#dddddd", photos: [] })) }, "+ Voiture"),
+          ],
+        };
+        return [
+          h("h2", null, "Le Mans"),
+          h("div", { class: "seg tabs" },
+            LEMANS_TABS.map((t) => h("button", {
+              class: t.key === tab ? "on" : "",
+              onclick: () => {
+                go({ page: "lemans", tab: t.key });
+                showInPreview();
+              },
+            }, t.name)),
           ),
-          h("h3", null, "Avant la nuit"),
-          h("p", { class: "help" }, "« Grande » : seule, sur toute la largeur, un peu coupée en haut et en bas sur PC. « Par deux » : à côté de la suivante, entière."),
-          timedPhotos("before"),
-          h("h3", null, "Passages"),
-          h("p", { class: "help" }, "Chaque photo arrive en gros plan sur sa voiture, puis se montre entière. Pour en ajouter une, prends la photo en taille réelle, telle que Lightroom l'exporte, au format paysage."),
-          lm.passages.map((p, index) => {
-            const handle = grip();
-            return sortable(
-              h("div", { class: "row" },
-                handle,
-                colour(p, "color"),
-                h("div", { class: "tile" }, photo(p.src)),
-                h("div", { class: "grow fields" },
-                  field("Voiture", p, "model"),
-                  field("Numéro", p, "number"),
-                  field("Heure", p, "time", { placeholder: "05:21" }),
-                ),
-                h("button", { class: "link", title: "Retirer du site (le fichier reste sur ton PC)", onclick: () => {
-                  commit(() => lm.passages.splice(index, 1));
-                  toast("Passage retiré", { undo: true });
-                } }, "×"),
-              ),
-              { kind: "passage", owner: lm, get: () => [...lm.passages], set: (l) => (lm.passages = l), index, handle },
-            );
-          }),
-          h("button", { class: "btn", onclick: () => newPassage().catch((e) => toast("Ajout impossible : " + e.message, { error: true })) }, "+ Passage"),
-          h("h3", null, "Après le lever du soleil"),
-          timedPhotos("after"),
-          h("h3", null, "Voitures"),
-          h("p", { class: "help" }, "« Copier le lien » donne l'adresse qui ouvre la page directement sur cette voiture, à mettre dans un mail."),
-          lm.cars.map((c, index) => {
-            const handle = grip();
-            return sortable(
-              h("div", { class: "row" + (c.hidden ? " is-hidden" : "") },
-                handle,
-                colour(c, "color"),
-                h("div", { class: "grow" },
-                  h("div", { class: "fields", style: "margin-bottom:8px" },
-                    field("Voiture", c, "model"),
-                    field("Numéros", c, "numbers"),
-                  ),
-                  photoGrid({
-                    kind: "lemans-car",
-                    owner: c,
-                    sized: true,
-                    folder: LEMANS_FOLDER,
-                    get: () => [...c.photos],
-                    set: (list) => (c.photos = list),
-                  }),
-                  h("div", { class: "foot", style: "margin-top:8px" },
-                    hideButton(c),
-                    h("button", { class: "btn", onclick: async () => {
-                      const url = "https://armel-kervennal.com/lemans.html#" + slugify(c.model);
-                      await navigator.clipboard.writeText(url);
-                      toast("Lien copié : " + url);
-                    } }, "Copier le lien"),
-                  ),
-                ),
-                h("button", { class: "link", title: "Supprimer cette voiture", onclick: () => {
-                  commit(() => lm.cars.splice(index, 1));
-                  toast("Voiture supprimée", { undo: true });
-                } }, "×"),
-              ),
-              { kind: "lemans-line", owner: lm, get: () => [...lm.cars], set: (l) => (lm.cars = l), index, handle },
-            );
-          }),
-          h("button", { class: "btn", onclick: () => commit(() => lm.cars.push({ model: "", numbers: "", color: "#dddddd", photos: [] })) }, "+ Voiture"),
+          parts[tab](),
         ];
       }
 
@@ -1956,7 +2598,7 @@
             return sortable(
               h("div", { class: "row" },
                 handle,
-                colour(scene, "color"),
+                colour(scene, "color", scene.photo),
                 h("div", { class: "grow" },
                   bindEdit(h("textarea", { class: "inline", rows: 4, style: "width:100%" }), () => scene.text, (v) => (scene.text = v)),
                   h("div", { style: "display:flex;gap:8px;align-items:center;margin-top:6px" },
@@ -2111,8 +2753,8 @@
         const active = PARENT[view.page] || view.page;
         $("nav").replaceChildren(
           ...NAV.map(([page, label, count]) =>
-            h("button", { class: page === active ? "on" : "", onclick: () => go({ page }) },
-              label,
+            h("button", { class: page === active ? "on" : "", "data-page": page, onclick: () => go({ page }) },
+              h("span", null, label),
               count && h("small", null, count()),
             ),
           ),
@@ -2142,6 +2784,8 @@
         $("gate").hidden = true;
         $("app").hidden = false;
         render();
+        setPreview(previewSize);
+        checkLive();
       }
 
       async function chooseFolder() {
@@ -2174,7 +2818,15 @@
         };
       }
 
-      $("saveBtn").onclick = () => save().catch((e) => toast("Enregistrement impossible : " + e.message, { error: true }));
+      $("saveBtn").onclick = async () => {
+        if (saving) return;
+        saving = true;
+        await save().catch((e) => toast("Enregistrement impossible : " + e.message, { error: true }));
+        saving = false;
+        checkLive();
+      };
+      $("previewBtn").onclick = () => setPreview(previewSize ? "" : "pc");
+      $("previewSize").onclick = (e) => e.target.dataset.size && setPreview(e.target.dataset.size);
       $("undoBtn").onclick = undo;
       $("redoBtn").onclick = redo;
 
@@ -2183,6 +2835,7 @@
       });
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && cancelModal) cancelModal();
+        if (modalKeys) modalKeys(e);
         if (!cfg || !(e.ctrlKey || e.metaKey)) return;
         const key = e.key.toLowerCase();
         const typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
