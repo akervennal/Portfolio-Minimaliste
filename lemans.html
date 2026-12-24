@@ -201,7 +201,6 @@
         flex-basis: 40%;
       }
       .shot:focus-visible,
-      .to-grid:focus-visible,
       .panel-title:focus-visible {
         outline: 2px solid currentColor;
         outline-offset: 3px;
@@ -472,24 +471,6 @@
       .car-photos .pair.alone .shot {
         margin-left: 0;
       }
-      .to-grid {
-        display: block;
-        width: 100%;
-        padding: 26px var(--edge) 32px;
-        border-top: 1px solid currentColor;
-        font-size: clamp(26px, 5.4vw, 104px);
-        font-weight: 500;
-        letter-spacing: -0.03em;
-        line-height: 1.12;
-        text-align: left;
-      }
-      .to-grid span {
-        transition: opacity 0.3s;
-      }
-      .to-grid:hover span {
-        opacity: 0.55;
-      }
-
       /* ============================================================
          CONTACT
          ============================================================ */
@@ -630,10 +611,6 @@
         .panel .duo + .duo,
         .panel .duo + .pair {
           margin-top: 40px;
-        }
-        .to-grid {
-          padding: 20px var(--edge) 30px;
-          font-size: 40px;
         }
         .mail {
           font-size: 7.4vw;
@@ -1027,18 +1004,11 @@
           ...rows(others.map((p) => ({ ...p, full: false })), set, car.model),
         );
         panelIn.append(title, photos, contactBlock());
-        const all = el("button", "to-grid");
-        all.type = "button";
-        all.setAttribute("aria-label", "Toutes les voitures");
-        all.appendChild(el("span", "", "←"));
-        all.addEventListener("click", leaveCar);
-        panelIn.appendChild(all);
         const lab = hexToOklab(car.color || "#ffffff");
         panel._dark = lab[0] < 0.62;
         panel.style.backgroundColor = car.color || "#ffffff";
         panel.style.color = panel._dark ? "#f2f2f2" : "#111111";
         panel.setAttribute("aria-label", car.model);
-        panelScroll.scrollTop = 0;
       }
 
       function emptyPanel() {
@@ -1054,6 +1024,7 @@
         panel.classList.toggle("at-once", !!atOnce);
         document.documentElement.classList.add("has-panel");
         panel.hidden = panel.inert = false;
+        panelScroll.scrollTop = 0; // once shown: hidden, it would keep the last car's
         view.inert = hdr.inert = true;
         void panel.offsetWidth; // let it start from below
         panel.classList.add("is-open");
