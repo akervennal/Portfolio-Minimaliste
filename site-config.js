@@ -1586,7 +1586,7 @@ var SITE_CONFIG = {
       "cover": "images/La%20trinit%C3%A9%20sur%20mer%202026/6-MEL_2705.jpg"
     },
     "guilvinec-2026": {
-      "title": "Guilvinec",
+      "title": "Le Guilvinec",
       "date": "Mai 2026",
       "dateLong": "Mai 2026",
       "year": "2026",
